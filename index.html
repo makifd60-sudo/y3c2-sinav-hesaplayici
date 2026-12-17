@@ -1,154 +1,302 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Marmara Tıp Y3C2 Komite Sınavı Sonuç & Baraj Hesaplayıcı (17 Aralık 2026)</title>
 <style>
-  :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --card2: #263348;
-    --border: #334155;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --green: #22c55e;
-    --green-bg: rgba(34,197,94,0.14);
-    --red: #ef4444;
-    --red-bg: rgba(239,68,68,0.14);
-    --amber: #f59e0b;
-    --amber-bg: rgba(245,158,11,0.14);
-    --blue: #38bdf8;
+  /* Soft, low-eye-strain color palettes */
+  :root, [data-theme="dark"] {
+    --bg: #12161f;
+    --surface: #1a202c;
+    --surface-2: #222a3a;
+    --surface-hover: #283144;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e6ebf2;
+    --text-soft: #b6c2d2;
+    --muted: #8694a8;
+    --accent: #60a5fa;
+    --accent-bg: rgba(96, 165, 250, 0.14);
+    --green: #4ade80;
+    --green-text: #bbf7d0;
+    --green-bg: rgba(74, 222, 128, 0.12);
+    --green-border: rgba(74, 222, 128, 0.42);
+    --red: #f87171;
+    --red-text: #fecaca;
+    --red-bg: rgba(248, 113, 113, 0.12);
+    --red-border: rgba(248, 113, 113, 0.42);
+    --amber: #fbbf24;
+    --amber-text: #fde68a;
+    --amber-bg: rgba(251, 191, 36, 0.12);
+    --amber-border: rgba(251, 191, 36, 0.42);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167, 139, 250, 0.16);
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    --header-bg: rgba(18, 22, 31, 0.92);
   }
-  * { box-sizing: border-box; }
+
+  [data-theme="light"] {
+    --bg: #f5f4ef;
+    --surface: #ffffff;
+    --surface-2: #f0eee7;
+    --surface-hover: #e7e4da;
+    --border: rgba(30, 41, 59, 0.11);
+    --border-strong: rgba(30, 41, 59, 0.22);
+    --text: #1f2937;
+    --text-soft: #374151;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-bg: rgba(37, 99, 235, 0.10);
+    --green: #16a34a;
+    --green-text: #14532d;
+    --green-bg: rgba(22, 163, 74, 0.10);
+    --green-border: rgba(22, 163, 74, 0.38);
+    --red: #dc2626;
+    --red-text: #7f1d1d;
+    --red-bg: rgba(220, 38, 38, 0.09);
+    --red-border: rgba(220, 38, 38, 0.36);
+    --amber: #d97706;
+    --amber-text: #78350f;
+    --amber-bg: rgba(217, 119, 6, 0.11);
+    --amber-border: rgba(217, 119, 6, 0.38);
+    --purple: #6d28d9;
+    --purple-bg: rgba(109, 40, 217, 0.12);
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    --header-bg: rgba(245, 244, 239, 0.94);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: clip;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.45;
+    line-height: 1.58;
+    font-size: 15px;
+    padding-bottom: 84px;
   }
-  .sticky-header {
+
+  /* Slim, calm sticky top bar */
+  .topbar {
     position: sticky;
     top: 0;
-    z-index: 50;
-    background: rgba(15, 23, 42, 0.97);
-    backdrop-filter: blur(10px);
+    z-index: 60;
+    background: var(--header-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
-    padding: 10px 14px;
   }
-  .header-top {
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 16px;
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
     align-items: center;
     justify-content: space-between;
-    max-width: 1240px;
-    margin: 0 auto;
-  }
-  .score-cards {
-    display: flex;
+    gap: 10px;
     flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
   }
-  .pill {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
+  .score-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .main-score {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
     padding: 6px 12px;
-    min-width: 92px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
   }
-  .pill .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-  .pill .val { font-size: 19px; font-weight: 800; }
-  .pill.pass { border-color: var(--green); background: var(--green-bg); }
-  .pill.pass .val { color: var(--green); }
-  .pill.fail { border-color: var(--red); background: var(--red-bg); }
-  .pill.fail .val { color: var(--red); }
-  .pill.warn { border-color: var(--amber); background: var(--amber-bg); }
-  .pill.warn .val { color: var(--amber); }
+  .main-score .lbl {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .main-score .val {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .main-score.pass { background: var(--green-bg); border-color: var(--green-border); }
+  .main-score.pass .val { color: var(--green); }
+  .main-score.warn { background: var(--amber-bg); border-color: var(--amber-border); }
+  .main-score.warn .val { color: var(--amber); }
+  .main-score.fail { background: var(--red-bg); border-color: var(--red-border); }
+  .main-score.fail .val { color: var(--red); }
 
-  .controls-bar {
-    max-width: 1240px;
-    margin: 8px auto 0;
+  .mini-chips {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    font-size: 12.5px;
-  }
-  .ctrl-group {
-    display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 4px 9px;
+    flex-wrap: wrap;
   }
-  .ctrl-group input[type=number] {
-    width: 52px;
-    background: var(--bg);
-    color: var(--text);
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 3px 6px;
-    font-weight: 700;
-  }
-  .search-inp {
-    flex: 1;
-    min-width: 170px;
-    background: var(--card);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 11px;
-    font-size: 13px;
-  }
-  .search-inp::placeholder { color: var(--muted); }
-  select, button {
-    background: var(--card);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 10px;
     font-size: 12.5px;
-    cursor: pointer;
+    color: var(--text-soft);
+    white-space: nowrap;
   }
-  button:hover { border-color: var(--blue); }
-  button.primary { background: #0284c7; border-color: #0284c7; font-weight: 600; }
-  button.accent { background: #0f766e; border-color: #14b8a6; font-weight: 600; }
-  button.blind-on { background: #7c3aed; border-color: #a78bfa; font-weight: 700; color: #fff; }
-  button.danger { background: rgba(239,68,68,0.18); border-color: var(--red); color: #fca5a5; }
+  .chip b { font-weight: 700; color: var(--text); }
+  .chip.pass { background: var(--green-bg); border-color: var(--green-border); }
+  .chip.pass b { color: var(--green); }
+  .chip.warn { background: var(--amber-bg); border-color: var(--amber-border); }
+  .chip.warn b { color: var(--amber); }
+  .chip.fail { background: var(--red-bg); border-color: var(--red-border); }
+  .chip.fail b { color: var(--red); }
 
-  .info-strip {
-    max-width: 1240px;
-    margin: 10px auto 0;
-    padding: 0 14px;
-    font-size: 12px;
-    color: var(--muted);
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .progress-line {
+    height: 3px;
+    background: var(--border);
+    width: 100%;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.25s ease;
+  }
+
+  /* Buttons & Inputs */
+  button, select, input {
+    font-family: inherit;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    min-height: 36px;
+  }
+  .btn:hover { background: var(--surface-hover); border-color: var(--accent); }
+  .btn:active { transform: scale(0.98); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.blind-on { background: var(--purple-bg); border-color: var(--purple); color: var(--purple); }
+  .btn.danger { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+  .btn.icon-only { padding: 7px 10px; }
+
+  select, .inp {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 13.5px;
+    min-height: 38px;
+    outline: none;
+  }
+  select:focus, .inp:focus { border-color: var(--accent); }
+
+  /* Sub-toolbar (scrolls away naturally so it never crowds mobile screens) */
+  .toolbar-wrap {
+    max-width: 1180px;
+    margin: 12px auto 0;
+    padding: 0 16px;
+  }
+  .toolbar-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    justify-content: space-between;
+    gap: 8px;
+    align-items: center;
+  }
+  .search-inp {
+    flex: 1 1 220px;
+    min-width: 180px;
   }
 
-  .fast-panel {
-    max-width: 1240px;
+  /* Collapsible Tools & Practicals Drawer */
+  .drawer-panel {
+    max-width: 1180px;
     margin: 10px auto 0;
-    padding: 0 14px;
+    padding: 0 16px;
     display: none;
   }
-  .fast-panel.open { display: block; }
-  .fast-card {
-    background: var(--card);
-    border: 1px solid var(--blue);
-    border-radius: 12px;
-    padding: 14px;
+  .drawer-panel.open { display: block; }
+  .panel-card {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow);
   }
+  .panel-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .panel-title h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+  .tool-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .tool-box label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .inline-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .num-inp {
+    width: 68px;
+    text-align: center;
+    font-weight: 700;
+  }
+
   .fast-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
     gap: 8px;
     margin-top: 10px;
   }
@@ -156,254 +304,492 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: var(--bg);
+    background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 12.5px;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 13px;
     gap: 8px;
   }
   .fast-item input {
-    width: 54px;
-    background: var(--card);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 3px 6px;
-    font-weight: 700;
+    width: 56px;
+    min-height: 32px;
+    padding: 4px 6px;
     text-align: center;
+    font-weight: 700;
   }
   .paste-box {
     width: 100%;
-    min-height: 68px;
+    min-height: 82px;
     margin-top: 8px;
-    background: var(--bg);
+    background: var(--surface-2);
     color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-family: monospace;
-    font-size: 12.5px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    resize: vertical;
   }
 
+  /* Main Layout */
   .container {
-    max-width: 1240px;
-    margin: 12px auto 60px;
-    padding: 0 14px;
+    max-width: 1180px;
+    margin: 14px auto 40px;
+    padding: 0 16px;
     display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 16px;
+    grid-template-columns: 350px minmax(0, 1fr);
+    gap: 20px;
     align-items: start;
-  }
-  @media (max-width: 960px) {
-    .container { grid-template-columns: 1fr; }
-    .sidebar { position: static !important; max-height: none !important; }
-    .pill { min-width: 74px; padding: 5px 8px; }
-    .pill .val { font-size: 16px; }
   }
   .sidebar {
     position: sticky;
-    top: 142px;
-    max-height: calc(100vh - 154px);
+    top: 72px;
+    max-height: calc(100vh - 88px);
     overflow-y: auto;
-    background: var(--card);
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--shadow);
   }
-  .sidebar summary {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--blue);
-    cursor: pointer;
-    list-style: none;
+  .sidebar-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    margin-bottom: 10px;
+  }
+  .sidebar-head h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
   }
   table.summary {
     width: 100%;
     border-collapse: collapse;
-    font-size: 12px;
-    margin-top: 8px;
+    font-size: 12.5px;
   }
-  table.summary th, table.summary td {
-    padding: 5px 4px;
-    border-bottom: 1px solid var(--border);
+  table.summary th {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--border-strong);
     text-align: left;
   }
+  table.summary td {
+    padding: 7px 4px;
+    border-bottom: 1px solid var(--border);
+  }
   table.summary th.r, table.summary td.r { text-align: right; }
-  table.summary tr { cursor: pointer; }
-  table.summary tr:hover { background: var(--card2); }
+  table.summary tbody tr { cursor: pointer; transition: background 0.12s; }
+  table.summary tbody tr:hover { background: var(--surface-2); }
   .badge-ok { color: var(--green); font-weight: 700; }
   .badge-bad { color: var(--red); font-weight: 700; }
+  .breakdown-box {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--text-soft);
+    line-height: 1.6;
+  }
 
-  .q-list { display: flex; flex-direction: column; gap: 12px; }
+  /* Question Cards */
+  .q-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 760px;
+  }
   .sec-banner {
-    background: linear-gradient(90deg, #1e3a5f, var(--card));
-    border-left: 4px solid var(--blue);
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 13.5px;
-    letter-spacing: 0.3px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 12px;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     justify-content: space-between;
     align-items: center;
   }
+  .sec-title {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .sec-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 500;
+    margin-left: 6px;
+  }
   .sec-bulk {
     display: flex;
-    gap: 5px;
+    gap: 6px;
     flex-wrap: wrap;
   }
   .sec-bulk button {
-    padding: 4px 9px;
-    font-size: 11.5px;
-    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text-soft);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
     font-weight: 600;
+    cursor: pointer;
   }
+  .sec-bulk button:hover { border-color: var(--accent); color: var(--text); }
+
   .q-card {
-    background: var(--card);
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 15px;
-    transition: border-color 0.15s;
+    border-left: 4px solid transparent;
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    transition: border-color 0.15s, background 0.15s;
   }
-  .q-card.st-c { border-color: var(--green); background: linear-gradient(180deg, rgba(34,197,94,0.06), var(--card)); }
-  .q-card.st-w { border-color: var(--red); background: linear-gradient(180deg, rgba(239,68,68,0.06), var(--card)); }
-  .q-card.st-u { border-color: var(--amber); background: linear-gradient(180deg, rgba(245,158,11,0.06), var(--card)); }
-  .q-card.st-picked { border-color: var(--blue); background: linear-gradient(180deg, rgba(56,189,248,0.06), var(--card)); }
+  .q-card.st-c { border-left-color: var(--green); }
+  .q-card.st-w { border-left-color: var(--red); }
+  .q-card.st-u { border-left-color: var(--amber); }
+  .q-card.st-picked { border-left-color: var(--accent); }
+
   .q-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
+    gap: 8px;
+    margin-bottom: 10px;
   }
-  .q-num { font-weight: 800; font-size: 15px; color: var(--blue); }
+  .q-num {
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--accent);
+  }
   .q-sec-tag {
-    font-size: 11px;
+    font-size: 11.5px;
     color: var(--muted);
-    background: var(--bg);
-    padding: 2px 8px;
+    background: var(--surface-2);
+    padding: 3px 9px;
     border-radius: 999px;
   }
-  .q-stem { font-size: 14.5px; margin-bottom: 10px; color: #f8fafc; }
-  .opts { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .q-stem {
+    font-size: 15.5px;
+    color: var(--text);
+    margin-bottom: 14px;
+    line-height: 1.62;
+  }
+  .opts {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 14px;
+  }
   .opt {
-    padding: 7px 10px;
-    border-radius: 8px;
-    font-size: 13.5px;
-    background: rgba(15,23,42,0.45);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    min-height: 44px;
+    border-radius: 10px;
+    font-size: 14.5px;
+    line-height: 1.48;
+    background: var(--surface-2);
     border: 1px solid transparent;
     cursor: pointer;
     user-select: none;
-    transition: border-color 0.12s, background 0.12s;
+    transition: background 0.12s, border-color 0.12s;
   }
-  .opt:hover { border-color: #475569; }
+  .opt:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+  .opt-letter {
+    flex: 0 0 24px;
+    height: 24px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border-strong);
+    margin-top: 1px;
+  }
+  .opt-body { flex: 1; color: var(--text-soft); }
   .opt.correct {
-    background: rgba(34,197,94,0.16);
-    border-color: rgba(34,197,94,0.6);
-    font-weight: 600;
-    color: #dcfce7;
+    background: var(--green-bg);
+    border-color: var(--green-border);
   }
+  .opt.correct .opt-letter { background: var(--green); color: #052e16; border-color: var(--green); }
+  .opt.correct .opt-body { color: var(--green-text); font-weight: 600; }
+
   .opt.user-picked-blind {
-    background: rgba(56,189,248,0.18);
-    border-color: var(--blue);
-    font-weight: 600;
-    color: #e0f2fe;
+    background: var(--accent-bg);
+    border-color: var(--accent);
   }
+  .opt.user-picked-blind .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .opt.user-picked-blind .opt-body { color: var(--text); font-weight: 600; }
+
   .opt.user-picked-wrong {
-    background: rgba(239,68,68,0.18);
-    border-color: var(--red);
-    color: #fecaca;
+    background: var(--red-bg);
+    border-color: var(--red-border);
   }
-  .q-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .opt.user-picked-wrong .opt-letter { background: var(--red); color: #fff; border-color: var(--red); }
+  .opt.user-picked-wrong .opt-body { color: var(--red-text); }
+
+  .note-box {
+    font-size: 12.5px;
+    color: var(--amber-text);
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+  }
+
+  /* Segmented 3-way action bar */
+  .q-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
   .btn-mark {
-    flex: 1;
-    min-width: 96px;
-    padding: 9px 8px;
-    border-radius: 8px;
+    min-height: 42px;
+    padding: 8px 6px;
+    border-radius: 10px;
     font-weight: 700;
     font-size: 13px;
-    border: 1px solid var(--border);
-    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
     color: var(--muted);
+    cursor: pointer;
+    transition: all 0.12s;
   }
-  .btn-mark.active-c { background: var(--green); color: #052e16; border-color: var(--green); }
-  .btn-mark.active-w { background: var(--red); color: #fff; border-color: var(--red); }
-  .btn-mark.active-u { background: var(--amber); color: #451a03; border-color: var(--amber); }
-  .note-box {
+  .btn-mark:hover { color: var(--text); border-color: var(--text-soft); }
+  .btn-mark.active-c { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+  .btn-mark.active-u { background: var(--amber-bg); color: var(--amber); border-color: var(--amber); }
+  .btn-mark.active-w { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+
+  .info-foot {
+    max-width: 1180px;
+    margin: 8px auto 0;
+    padding: 0 16px;
     font-size: 12px;
-    color: #fde68a;
-    background: rgba(245,158,11,0.12);
-    border: 1px solid rgba(245,158,11,0.35);
-    border-radius: 8px;
-    padding: 6px 10px;
-    margin-bottom: 10px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Mobile bottom navigation bar (hidden on desktop) */
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 70;
+    background: var(--header-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border-strong);
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .mnav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 4px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mnav-btn .ico { font-size: 17px; line-height: 1; }
+  .mnav-btn.active {
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+
+  /* Responsive: Mobile-first ergonomics */
+  @media (max-width: 900px) {
+    .topbar-inner { padding: 8px 12px; gap: 6px; flex-wrap: nowrap; }
+    .score-strip { gap: 6px; flex-wrap: nowrap; min-width: 0; }
+    .main-score { padding: 5px 9px; gap: 5px; }
+    .main-score .lbl { font-size: 10px; }
+    .main-score .val { font-size: 16px; }
+    .chip { padding: 4px 8px; font-size: 12px; }
+    .chip.hide-sm { display: none; }
+    .btn .btn-txt-sm { display: none; }
+    .top-actions { flex-shrink: 0; gap: 4px; }
+    .top-actions .btn { padding: 6px 9px; min-height: 34px; }
+    .toolbar-row { flex-direction: column; align-items: stretch; }
+    .toolbar-row > * { width: 100%; max-width: 100%; min-width: 0; flex: none; }
+    .container {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0 12px;
+      margin-top: 10px;
+    }
+    .toolbar-wrap, .drawer-panel, .info-foot { padding: 0 12px; }
+    .sidebar {
+      position: static;
+      max-height: none;
+    }
+    .q-list { max-width: 100%; min-width: 0; }
+    .q-card { padding: 14px; border-radius: 12px; min-width: 0; }
+    .q-stem { font-size: 15px; overflow-wrap: anywhere; }
+    .opt { font-size: 14px; padding: 10px; }
+    .opt-body { overflow-wrap: anywhere; }
+    .sec-sub { display: none; }
+    .mobile-nav { display: grid; }
+
+    /* Mobile tab switching */
+    body[data-mobile-tab="questions"] .sidebar { display: none; }
+    body[data-mobile-tab="summary"] .q-list,
+    body[data-mobile-tab="summary"] .toolbar-wrap,
+    body[data-mobile-tab="summary"] .info-foot { display: none; }
+    body[data-mobile-tab="tools"] .q-list,
+    body[data-mobile-tab="tools"] .sidebar,
+    body[data-mobile-tab="tools"] .toolbar-wrap,
+    body[data-mobile-tab="tools"] .info-foot { display: none; }
   }
 </style>
 </head>
-<body>
+<body data-mobile-tab="questions">
 
-<div class="sticky-header">
-  <div class="header-top">
-    <div class="score-cards">
-      <div class="pill" id="pill-min">
-        <div class="lbl">Minimum (? = Y)</div>
-        <div class="val" id="val-min">0</div>
+<!-- SLIM STICKY TOPBAR -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="score-strip">
+      <div class="main-score" id="pill-prob" title="Her dersteki kendi başarı oranın + Binomial baraj hesabı">
+        <span class="lbl">Tahmini</span>
+        <span class="val" id="val-prob">0</span>
       </div>
-      <div class="pill" id="pill-prob">
-        <div class="lbl">Tahmini (Ders %)</div>
-        <div class="val" id="val-prob">0</div>
-      </div>
-      <div class="pill" id="pill-max">
-        <div class="lbl">Maksimum (? = D)</div>
-        <div class="val" id="val-max">0</div>
-      </div>
-      <div class="pill" id="pill-baraj">
-        <div class="lbl">Baraj Eksik</div>
-        <div class="val" id="val-baraj">0</div>
-      </div>
-      <div class="pill">
-        <div class="lbl">Emin Değil (?)</div>
-        <div class="val" id="val-unc">0</div>
-      </div>
-      <div class="pill">
-        <div class="lbl">İlerleme</div>
-        <div class="val" id="val-prog">0/143</div>
+      <div class="mini-chips">
+        <div class="chip hide-sm" id="pill-min">Min <b id="val-min">0</b></div>
+        <div class="chip hide-sm" id="pill-max">Maks <b id="val-max">0</b></div>
+        <div class="chip" id="pill-baraj">Baraj <b id="val-baraj">0</b></div>
+        <div class="chip hide-sm">? <b id="val-unc">0</b></div>
+        <div class="chip hide-sm"><b id="val-prog">0/143</b></div>
       </div>
     </div>
-    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button id="btn-blind" onclick="toggleBlindMode()">🙈 Cevapları Gizle (Kör Mod)</button>
-      <button class="accent" onclick="toggleFastPanel('manual')">⚡ Hızlı Branş Neti Gir</button>
-      <button class="accent" onclick="toggleFastPanel('paste')">📋 Şık Yapıştır</button>
-      <button class="primary" onclick="copyReport()">Sonucu Kopyala</button>
-      <button onclick="exportState()" title="İşaretlerini kopyalayıp canlı siteye/başka cihaza aktar">📤 Aktar</button>
-      <button onclick="importState()" title="Aktardığın işaretleri buraya yükle">📥 Yükle</button>
-      <button class="danger" onclick="resetAll()">Sıfırla</button>
+
+    <div class="top-actions">
+      <button class="btn" id="btn-blind" onclick="toggleBlindMode()" title="Kör Mod: Doğru cevapları gizle, A-E şıklarına tıkla">
+        <span id="blind-ico">🙈</span><span class="btn-txt-sm" id="blind-lbl">Kör Mod</span>
+      </button>
+      <button class="btn" id="btn-tools" onclick="toggleDrawer('tools')" title="Pratikler, Hızlı Giriş ve Aktarım">
+        <span>⚙️</span><span class="btn-txt-sm">Araçlar</span>
+      </button>
+      <button class="btn icon-only" id="btn-theme" onclick="toggleTheme()" title="Açık / Koyu Tema Değiştir">☀️</button>
     </div>
   </div>
+  <div class="progress-line"><div class="progress-fill" id="progress-fill"></div></div>
+</header>
 
-  <div class="controls-bar">
-    <div class="ctrl-group">
-      <span>Anatomi Zil:</span>
-      <input type="number" id="inp-ana" min="0" max="24" step="1" value="4" oninput="saveInputs(); renderSummary();">
-      <span>/</span>
-      <select id="sel-ana-max" onchange="onAnaMaxChange()" style="padding:3px 6px;">
-        <option value="8">8 (8 masa × 1)</option>
-        <option value="16">16 (8 masa × 2)</option>
-        <option value="24">24 (8 masa × 3)</option>
-      </select>
-      <span id="lbl-ana-pts" style="color:var(--blue); font-weight:700;"></span>
+<!-- TOOLS & PRACTICALS DRAWER -->
+<section class="drawer-panel" id="panel-tools">
+  <div class="panel-card">
+    <div class="panel-title">
+      <h3>⚙️ Pratik Puanları, Hızlı Giriş & Veri Aktarımı</h3>
+      <button class="btn" onclick="closeAllDrawers()">Kapat</button>
     </div>
-    <div class="ctrl-group">
-      <span>PBL Hoca (0–3):</span>
-      <input type="number" id="inp-pbl-hoca" min="0" max="3" step="0.5" value="3" oninput="saveInputs(); renderSummary();">
+    <div class="tools-grid">
+      <div class="tool-box">
+        <label>Anatomi Zil Pratiği (Tavan: 4.74p)</label>
+        <div class="inline-row">
+          <input type="number" class="inp num-inp" id="inp-ana" min="0" max="24" step="1" value="4" oninput="saveInputs(); renderSummary();">
+          <span>/</span>
+          <select id="sel-ana-max" onchange="onAnaMaxChange()">
+            <option value="8">8 (8 masa × 1)</option>
+            <option value="16">16 (8 masa × 2)</option>
+            <option value="24">24 (8 masa × 3)</option>
+          </select>
+          <span id="lbl-ana-pts" style="color:var(--accent); font-weight:700; font-size:13px;"></span>
+        </div>
+      </div>
+
+      <div class="tool-box">
+        <label>PBL Hoca Değerlendirmesi (0 – 3p)</label>
+        <div class="inline-row">
+          <input type="number" class="inp num-inp" id="inp-pbl-hoca" min="0" max="3" step="0.5" value="3" oninput="saveInputs(); renderSummary();">
+          <span style="font-size:12.5px; color:var(--muted);">Yazılı 9 soru (7p) otomatik eklenir.</span>
+        </div>
+      </div>
+
+      <div class="tool-box">
+        <label>Hızlı Giriş Modları</label>
+        <div class="inline-row">
+          <button class="btn" onclick="toggleDrawer('manual')">⚡ Hızlı Branş Neti</button>
+          <button class="btn" onclick="toggleDrawer('paste')">📋 Şık Yapıştır</button>
+        </div>
+      </div>
+
+      <div class="tool-box">
+        <label>Rapor & Cihazlar Arası Aktarım</label>
+        <div class="inline-row">
+          <button class="btn primary" onclick="copyReport()">📋 Sonucu Kopyala</button>
+          <button class="btn" onclick="exportState()">📤 Aktar</button>
+          <button class="btn" onclick="importState()">📥 Yükle</button>
+          <button class="btn danger" onclick="resetAll()">Sıfırla</button>
+        </div>
+      </div>
     </div>
-    <input type="search" id="inp-search" class="search-inp" placeholder="Soru / şık ara (Booklet B için ideal)..." oninput="renderQuestions()">
+  </div>
+</section>
+
+<!-- FAST BRANCH COUNTS PANEL -->
+<section class="drawer-panel" id="panel-manual">
+  <div class="panel-card">
+    <div class="panel-title">
+      <div>
+        <h3>⚡ Hızlı Branş Neti Modu</h3>
+        <div style="font-size:12.5px; color:var(--muted);">Soruları tek tek okumadan her branş için tahmini doğru sayını yaz, anında hesapla.</div>
+      </div>
+      <div class="inline-row">
+        <button class="btn primary" onclick="applyFastCounts()">Uygula & Hesapla</button>
+        <button class="btn" onclick="closeAllDrawers()">Kapat</button>
+      </div>
+    </div>
+    <div class="fast-grid" id="fast-grid"></div>
+  </div>
+</section>
+
+<!-- PASTE ANSWERS PANEL -->
+<section class="drawer-panel" id="panel-paste">
+  <div class="panel-card">
+    <div class="panel-title">
+      <div>
+        <h3>📋 Şık Listesi Yapıştır (Kitapçık A · 1–143)</h3>
+        <div style="font-size:12.5px; color:var(--muted);"><code>1A 2C 3B...</code> veya <code>ACBD...</code> (boş için <code>-</code>) yapıştır, tüm sınavı anında kontrol edelim.</div>
+      </div>
+      <div class="inline-row">
+        <button class="btn primary" onclick="applyPastedAnswers()">Karşılaştır & İşaretle</button>
+        <button class="btn" onclick="closeAllDrawers()">Kapat</button>
+      </div>
+    </div>
+    <textarea id="txt-paste" class="paste-box" placeholder="Örnek: 1C 2C 3A 4B ... veya CCABDE..."></textarea>
+    <div id="paste-msg" style="font-size:12.5px; margin-top:6px; color:var(--accent);"></div>
+  </div>
+</section>
+
+<!-- CLEAN FILTER & SEARCH BAR -->
+<div class="toolbar-wrap">
+  <div class="toolbar-row">
+    <input type="search" id="inp-search" class="inp search-inp" placeholder="🔍 Soru veya şık ara (Kitapçık B için ideal)..." oninput="renderQuestions()">
     <select id="sel-section" onchange="renderQuestions()">
       <option value="ALL">Tüm Bölümler (143)</option>
     </select>
@@ -417,67 +803,48 @@
   </div>
 </div>
 
-<!-- FAST ENTRY PANELS -->
-<div class="fast-panel" id="panel-manual">
-  <div class="fast-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <div>
-        <strong>⚡ Hızlı Branş Neti Modu (Soruları tek tek okumadan 30 sn'de hesapla)</strong>
-        <div style="font-size:12px; color:var(--muted);">Her branş için tahmini doğru sayını yaz → "Uygula"ya bas. İlgili soruları otomatik Doğru/Yanlış işaretler.</div>
-      </div>
-      <div style="display:flex; gap:6px;">
-        <button class="primary" onclick="applyFastCounts()">Uygula & Hesapla</button>
-        <button onclick="toggleFastPanel('none')">Kapat</button>
-      </div>
-    </div>
-    <div class="fast-grid" id="fast-grid"></div>
-  </div>
+<div class="info-foot">
+  <span>Marmara Tıp Y3C2 · 17 Aralık 2026 · Geçme: <b>45</b> · <code>u = 90/152</code> · <b>?</b> soruları dersinin kendi % başarı oranıyla (Binomial) hesaplanır.</span>
+  <span>Veriler yalnızca kendi cihazında saklanır.</span>
 </div>
 
-<div class="fast-panel" id="panel-paste">
-  <div class="fast-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <div>
-        <strong>📋 Şık Listesi Yapıştır (Kitapçık A sırası, 1–143)</strong>
-        <div style="font-size:12px; color:var(--muted);">Elinde kendi şık kaydın varsa (<code>1A 2C 3B...</code> veya sadece <code>ACBDE...</code>, boş için <code>-</code>) yapıştır, tüm sınavı 1 saniyede kontrol edelim.</div>
-      </div>
-      <div style="display:flex; gap:6px;">
-        <button class="primary" onclick="applyPastedAnswers()">Karşılaştır & İşaretle</button>
-        <button onclick="toggleFastPanel('none')">Kapat</button>
-      </div>
-    </div>
-    <textarea id="txt-paste" class="paste-box" placeholder="Örnek: 1C 2C 3A 4B ... veya CCABDE... (143 harf)"></textarea>
-    <div id="paste-msg" style="font-size:12px; margin-top:6px; color:var(--blue);"></div>
-  </div>
-</div>
-
-<div class="info-strip">
-  <span id="lbl-mode-hint">Marmara Tıp Y3C2 (17 Aralık 2026 · Kitapçık A sırası) · Geçme: <b>45</b> · Birim: <code>u = 90/152 = 0.5921p</code> · Baraj: <code>floor(0.5×Q)</code></span>
-  <span>İpucu: <b>Kör Mod</b> açıkken doğrudan şıkka (A–E) tıkla, manipüle olmadan işaretle; açınca doğrular yeşil yanar.</span>
-</div>
-
+<!-- MAIN 2-COLUMN CONTENT -->
 <div class="container">
-  <aside class="sidebar">
-    <details id="det-summary" open>
-      <summary><span>Branş & Baraj Özeti (Tıkla → Filtrele)</span><span>▾</span></summary>
-      <table class="summary">
-        <thead>
-          <tr>
-            <th>Branş</th>
-            <th class="r">D / Q</th>
-            <th class="r">Oran</th>
-            <th class="r">Baraj</th>
-            <th class="r">Eksik</th>
-          </tr>
-        </thead>
-        <tbody id="tbody-summary"></tbody>
-      </table>
-      <div id="div-breakdown" style="margin-top:10px; font-size:12px; color:var(--muted); border-top:1px solid var(--border); padding-top:8px;"></div>
-    </details>
+  <aside class="sidebar" id="sidebar-summary">
+    <div class="sidebar-head">
+      <h2>📊 Branş & Baraj Özeti</h2>
+      <span style="font-size:11.5px; color:var(--muted);">Tıkla → Filtrele</span>
+    </div>
+    <table class="summary">
+      <thead>
+        <tr>
+          <th>Branş</th>
+          <th class="r">D / Q</th>
+          <th class="r">Oran</th>
+          <th class="r">Baraj</th>
+          <th class="r">Eksik</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-summary"></tbody>
+    </table>
+    <div id="div-breakdown" class="breakdown-box"></div>
   </aside>
 
   <main class="q-list" id="q-list"></main>
 </div>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="mobile-nav" aria-label="Mobil Gezinme">
+  <button class="mnav-btn active" id="mnav-questions" onclick="setMobileTab('questions')">
+    <span class="ico">📝</span><span>Sorular</span>
+  </button>
+  <button class="mnav-btn" id="mnav-summary" onclick="setMobileTab('summary')">
+    <span class="ico">📊</span><span>Branş & Baraj</span>
+  </button>
+  <button class="mnav-btn" id="mnav-tools" onclick="setMobileTab('tools')">
+    <span class="ico">⚙️</span><span>Pratik & Araçlar</span>
+  </button>
+</nav>
 
 <script>
 const QUESTIONS = [{"num": 1, "section": "ANATOMY", "page": 1, "stem": "A surgeon is performing a right hepatectomy (removal of the functional right liver). The plane of resection is guided by Cantlie's line. This imaginary line runs from the gallbladder fossa anteriorly to which structure posteriorly?", "options": {"A": "Fissure for the round ligament", "B": "Fissure for the ligamentum venosum", "C": "Groove for the inferior vena cava", "D": "Porta hepatis", "E": "Bare area of the liver"}, "answer": "C"}, {"num": 2, "section": "ANATOMY", "page": 1, "stem": "A 45-year-old patient with chronic alcohol use disorder presents with hematemesis. Endoscopy reveals dilated, tortuous veins in the lower esophagus. This finding is a consequence of portal hypertension causing increased flow through a porto- caval anastomosis. Which portal venous connection is primarily responsible for these esophageal varices?", "options": {"A": "Superior rectal veins", "B": "Paraumbilical veins", "C": "Left gastric vein", "D": "Colic veins", "E": "Cystic vein"}, "answer": "C"}, {"num": 3, "section": "ANATOMY", "page": 1, "stem": "A 55-year-old male is admitted with acute abdominal pain. Imaging reveals a bowel obstruction in the mid-abdomen. During emergency laparotomy, the surgeon identifies a specific part of the small intestine that is distinguished by having large, numerous circular folds (plicae circulares) and a thicker wall. This description is most characteristic of which part of the gastrointestinal tract?", "options": {"A": "Ileum", "B": "Descending Colon", "C": "Jejunum", "D": "Sigmoid Colon", "E": "Duodenum"}, "answer": "C"}, {"num": 4, "section": "ANATOMY", "page": 1, "stem": "A 45-year-old patient presents with a painless, ulcerated mass located in the anal canal superior to the pectinate line. A biopsy confirms squamous cell carcinoma. To which location would the cancer cells from this lesion most likely metastasize first?", "options": {"A": "Superficial Inguinal Lymph Nodes", "B": "Internal Iliac Lymph Nodes", "C": "Deep Inguinal Lymph Nodes", "D": "Sacral Lymph Nodes", "E": "Common Iliac Lymph Nodes"}, "answer": "B"}, {"num": 5, "section": "ANATOMY", "page": 1, "stem": "A 21-year-old man presents to the emergency department with an 18-hour history of abdominal pain and anorexia. He states that the pain initially began as a dull, poorly localized ache around the umbilicus before migrating and intensifying into a sharp, constant pain in the right lower quadrant. Physical examination reveals maximal tenderness at McBurney point with rebound tenderness, and abdominal ultrasound confirms acute appendicitis. Which of the following best describes the anatomical pathway taken by the general visceral afferent fibers responsible for transmitting the initial phase of this patient's pain to the central nervous system?", "options": {"A": "Celiac ganglion → Greater splanchnic nerve → T5–T9 spinal cord segments", "B": "Inferior mesenteric ganglion → Lumbar splanchnic nerves → L1–L2 spinal cord segments", "C": "Superior mesenteric ganglion → Lesser splanchnic nerve → T10–T11 spinal cord segments", "D": "Aorticorenal ganglion → Least splanchnic nerve → L1 spinal cord segment", "E": "Inferior hypogastric plexus → Pelvic splanchnic nerves → S2–S4 spinal cord segments"}, "answer": "C"}, {"num": 6, "section": "ANATOMY", "page": 2, "stem": "An intra-abdominal infection is spreading through the paracolic gutters. Spread toward the left subphrenic region is relatively limited compared with the right side. Which structure acts as a barrier to this spread on the left?", "options": {"A": "Falciform ligament", "B": "Gastrosplenic ligament", "C": "Phrenicocolic ligament", "D": "Hepatoduodenal ligament", "E": "Splenorenal ligament"}, "answer": "C"}, {"num": 7, "section": "ANATOMY", "page": 2, "stem": "A surgeon enters the omental bursa (lesser sac) through the epiploic foramen. Which structure forms the anterior boundary of the epiploic foramen?", "options": {"A": "Inferior vena cava", "B": "Caudate lobe of the liver", "C": "Hepatoduodenal ligament", "D": "First part of the duodenum", "E": "Pancreas"}, "answer": "C"}, {"num": 8, "section": "ANATOMY", "page": 2, "stem": "If an ulcer on the posterior wall of the stomach perforates, where do the gastric contents first spill into?", "options": {"A": "Hepatorenal recess", "B": "Omental bursa", "C": "Rectouterine pouch", "D": "Right paracolic gutter", "E": "Retroperitoneal space"}, "answer": "B"}, {"num": 9, "section": "ANATOMY", "page": 2, "stem": "Which section of the duodenum can become compressed between the superior mesenteric artery and the abdominal aorta, leading to \"superior mesenteric artery syndrome\"?", "options": {"A": "Pars superior", "B": "Pars descendens", "C": "Pars horizontalis", "D": "Pars ascendens", "E": "Flexura duodenojejunalis"}, "answer": "C"}, {"num": 10, "section": "ANATOMY", "page": 2, "stem": "Which nerve, emerging from the incisive foramen, provides sensory innervation to the anterior part of the hard palate (the palatal mucosa of the incisor teeth)?", "options": {"A": "N. palatinus major", "B": "N. palatinus minor", "C": "N. nasopalatinus", "D": "N. alveolaris superior anterior", "E": "N. infraorbitalis"}, "answer": "C"}, {"num": 11, "section": "ANATOMY", "page": 2, "stem": "Which extrinsic tongue muscle pulls the tongue backward and upward, and creates a groove by elevating the edges of the tongue during swallowing?", "options": {"A": "M. genioglossus", "B": "M. hyoglossus", "C": "M. styloglossus", "D": "M. geniohyoideus", "E": "M. mylohyoideus"}, "answer": "C"}, {"num": 12, "section": "ANATOMY", "page": 2, "stem": "What is the order of the structures passing through the parotid gland, from superficial to deep?", "options": {"A": "External carotid artery → retromandibular vein → facial nerve", "B": "Retromandibular vein → facial nerve → external carotid artery", "C": "Facial nerve → retromandibular vein → external carotid artery", "D": "Facial nerve → external carotid artery → retromandibular vein", "E": "External carotid artery → facial nerve → retromandibular vein"}, "answer": "C"}, {"num": 13, "section": "ANATOMY", "page": 2, "stem": "Which of the following nerves provides the majority of the sensory innervation to the temporomandibular joint?", "options": {"A": "N. lingualis", "B": "N. alveolaris inferior", "C": "N. auriculotemporalis", "D": "N. buccalis", "E": "N. facialis"}, "answer": "C"}, {"num": 14, "section": "ANATOMY", "page": 2, "stem": "Which muscle is primarily responsible for the retrusion of the mandible?", "options": {"A": "M. pterygoideus lateralis", "B": "M. pterygoideus medialis", "C": "M. masseter superficial fibers", "D": "M. temporalis posterior fibers", "E": "M. mylohyoideus"}, "answer": "D"}, {"num": 15, "section": "ANATOMY", "page": 2, "stem": "An ulcer on the posterior wall of the superior part of the duodenum has penetrated deeply, leading to severe hemorrhage. Which artery is the most likely source of this bleeding?", "options": {"A": "Left gastric artery", "B": "Splenic artery", "C": "Gastroduodenal artery", "D": "Superior mesenteric artery", "E": "Inferior pancreaticoduodenal artery"}, "answer": "C"}, {"num": 16, "section": "ANATOMY", "page": 3, "stem": "A superficial malignant lesion is located on the anterior abdominal wall below the level of the umbilicus. Which lymph node group is the most likely primary site of lymphatic drainage?", "options": {"A": "Axillary lymph nodes", "B": "Parasternal lymph nodes", "C": "Superficial inguinal lymph nodes", "D": "Posterior mediastinal lymph nodes", "E": "Para-aortic lymph nodes"}, "answer": "C"}, {"num": 17, "section": "ANATOMY", "page": 3, "stem": "A hernial sac is observed protruding through the region between the medial and lateral umbilical folds. Which of the following correctly identifies this region and the type of hernia most likely to occur there?", "options": {"A": "Supravesical fossa — indirect inguinal hernia", "B": "Medial inguinal fossa — direct inguinal hernia", "C": "Lateral inguinal fossa — direct inguinal hernia", "D": "Medial inguinal fossa — femoral hernia", "E": "Lateral inguinal fossa — umbilical hernia"}, "answer": "B"}, {"num": 18, "section": "BIOPHYSICS", "page": 3, "stem": "Metabolic rate of an adult person at rest is ...... W and ................ is the major mechanism in the transfer of heat from the body.", "options": {"A": "120 / convection", "B": "120 / radiation", "C": "120 / conduction", "D": "250 / evaporation", "E": "250 / radiation"}, "answer": "B"}, {"num": 19, "section": "BIOPHYSICS", "page": 3, "stem": "Absorption of microwave mainly depends on amount of .......... in the tissue. Therefore microwave is absorbed better in ........ tissue than .......... tissue.", "options": {"A": "protein / muscle / fatty", "B": "protein / bone / muscle", "C": "carbohydrates / fatty / muscle", "D": "water / muscle / fatty", "E": "water / fatty / bone"}, "answer": "D"}, {"num": 20, "section": "CHILD HEALTH AND DISEASES", "page": 3, "stem": "Which of the following is not an expected finding in a child with celiac disease?", "options": {"A": "Selective IgA deficiency", "B": "Precocious puberty", "C": "Major depressive disorder", "D": "Osteopenia", "E": "Arthritis"}, "answer": "B"}, {"num": 21, "section": "CHILD HEALTH AND DISEASES", "page": 3, "stem": "A 9-year-old girl is brought to the pediatrician due to short stature and fatigue. Her parents report that she often complains of bloating after meals. Routine blood work reveals iron deficiency anemia that is refractory to oral iron therapy. A subsequent endoscopic biopsy of the duodenum demonstrates crypt hyperplasia and total flattening of the mucosal villi. Which of the following is the most likely diagnosis?", "options": {"A": "Cow's milk protein allergy", "B": "Celiac disease", "C": "Tricho-hepato-enteric syndrome", "D": "Tropical sprue", "E": "Intestinal lymphangiectasia"}, "answer": "B"}, {"num": 22, "section": "CHILD HEALTH AND DISEASES", "page": 3, "stem": "A 3-year-old child is referred to the pediatric outpatient clinic for nutritional assessment. Anthropometric measurements are evaluated according to the WHO Child Growth Standards, and the following Z-scores are obtained: Weight-for-age Z-score (WAZ): −2.8 Height-for-age Z-score (HAZ): −2.5 Weight-for-height Z-score (WHZ): −0.8 Which of the following best describes the child's anthropometric nutritional status?", "options": {"A": "Moderate wasting and moderate underweight without stunting.", "B": "Severe underweight and moderate stunting without wasting.", "C": "Moderate stunting and moderate wasting without underweight.", "D": "Moderate underweight and severe stunting without wasting.", "E": "Moderate underweight and moderate stunting without wasting."}, "answer": "E"}, {"num": 23, "section": "FAMILY MEDICINE", "page": 4, "stem": "Which of the following is NOT an indication for the further evaluation of the patient who visited the family physician with dyspepsia in primary care for the first time?", "options": {"A": "GI bleeding", "B": "Nausea and heartburn", "C": "Unexplained iron deficiency anemia", "D": "Unexplained weight loss", "E": "Long term NSAID use"}, "answer": "B"}, {"num": 24, "section": "FAMILY MEDICINE", "page": 4, "stem": "If there is a patient visited the physician's office with dyspepsia without any alarming symptom, all of the following should be done as the treatment in the first line EXCEPT:", "options": {"A": "Referral for the H. pylori test†", "B": "Offer advice on healthy eating", "C": "Smoking cessation", "D": "Promoting continued use of antacids", "E": "Review medications for possible drug causes"}, "answer": "A"}, {"num": 25, "section": "GASTROENTEROLOGY", "page": 4, "stem": "Which of the following features best suggests oropharyngeal rather than esophageal dysphagia? A. Inability to initiate swallowing, with cough or nasal regurgitation when attempting to swallow B. Food sticking retrosternally after the swallow has been initiated C. Dysphagia for solids only, with gradual narrowing D. Abnormal function of the pharynx or upper esophageal sphincter", "options": {"A": "C & B", "B": "A only", "C": "A & D", "D": "D only", "E": "B & C"}, "answer": "C"}, {"num": 26, "section": "GASTROENTEROLOGY", "page": 4, "stem": "Which one/ones of the following is considered an alarm symptom in a patient with dysphagia? A. Heartburn after fatty meals B. Bad taste in the mouth C. Significant weight loss D. Iron deficiency anemia", "options": {"A": "C only", "B": "C & D", "C": "D only", "D": "A & D", "E": "B & C"}, "answer": "B"}, {"num": 27, "section": "GASTROENTEROLOGY", "page": 4, "stem": "Which one of the followings are true for complications of cirrhosis?", "options": {"A": "Infections may induce hepatic encephalopathy", "B": "Ascites is very rare as complications of cirrhosis", "C": "Only melena is found in patients with esophageal variceal bleeding", "D": "Renal arterial vasodilatation cause hepatorenal syndrome in cirrhotic patients", "E": "Liver transplantation is indicated for compensated cirrhotic patients"}, "answer": "A"}, {"num": 28, "section": "GASTROENTEROLOGY", "page": 4, "stem": "Which factor most strongly predicts 3 month mortality in cirrhosis?", "options": {"A": "Child-Pugh Score", "B": "Prothrombin Time", "C": "Existence of ascites", "D": "MELD Score", "E": "Trombocytes less than 90.000/mm3"}, "answer": "D"}, {"num": 29, "section": "GASTROENTEROLOGY", "page": 5, "stem": "A 29-year-old woman presents with a 9- month history of chronic diarrhea and intermittent abdominal pain. She reports passing loose stools 4–5 times per day. Occasionally, the stools are bloody. She has experienced unintentional weight loss and fatigue. On further questioning, she reports recurrent perianal pain and discharge. Physical examination reveals mild right lower quadrant abdominal tenderness and evidence of a healed perianal fistula. Laboratory studies show anemia and elevated inflammatory markers. Which of the following clinical features is most helpful in differentiating Crohn's disease from ulcerative colitis in this patient?", "options": {"A": "Chronic relapsing course with periods of remission", "B": "Presence of bloody diarrhea", "C": "Continuous colonic involvement starting from the rectum", "D": "Perianal disease with fistula formation", "E": "Elevated inflammatory markers during active disease"}, "answer": "D"}, {"num": 30, "section": "GASTROENTEROLOGY", "page": 5, "stem": "A 64-year-old woman presents to the emergency department with a 24-hour history of progressively worsening abdominal pain, vomiting, and abdominal distension. The abdominal pain is crampy and occurs in waves. She has not passed stool or flatus since the onset of symptoms. Her past surgical history includes a hysterectomy performed 10 years ago. On physical examination, her abdomen is distended and tympanitic. There is diffuse abdominal tenderness without guarding or rebound. Bowel sounds are high-pitched and hyperactive. Vital signs are stable. Laboratory studies show mild dehydration but are otherwise unremarkable. Which of the following is the most likely diagnosis?", "options": {"A": "Acute pancreatitis", "B": "Acute mesenteric ischemia", "C": "Mechanical small bowel obstruction", "D": "Diverticular bleeding", "E": "Irritable bowel syndrome"}, "answer": "C"}, {"num": 31, "section": "GASTROENTEROLOGY", "page": 5, "stem": "Which one/ones of the followings are true for gallstone diseases? I. Most of the gallstones are cholesterol stones II. A stone stucks in the cystic duct which causes increase in intra-gallbladder pressure and cause pain. III. Pain stars after a long fasting period IV. Murphy sign (severe pain at the right costal margin when you are pressing with your hand and the patient has deep breath) is typical for acute cholangitis", "options": {"A": "I & II", "B": "II & III", "C": "III & IV", "D": "III", "E": "I & IV"}, "answer": "A"}, {"num": 32, "section": "GASTROENTEROLOGY", "page": 5, "stem": "Which one/ones of the following are true for acute viral hepatitis? I. Acute hepatitis A may progress to chronic hepatitis. II. In acute coinfection of Hepatitis B and Delta, Anti-HBc Ig M and Anti-Delta Ig G are both positive. III. In the case of fulminant acute viral hepatitis, coagulopathy and encephalopathy are found in the patient IV. In the early days of acute hepatitis C infection, anti-HCV is always positive.", "options": {"A": "I and II", "B": "II and III", "C": "III and IV", "D": "I and IV", "E": "Only III"}, "answer": "E"}, {"num": 33, "section": "GASTROENTEROLOGY", "page": 5, "stem": "A patient with acute pancreatitis is admitted for supportive management. Which of the following is the most appropriate initial treatment?", "options": {"A": "Immediate broad-spectrum antibiotics", "B": "Early IV fluid resuscitation", "C": "Emergent ERCP", "D": "Nasojejunal feeding", "E": "Pancreatic enzyme supplementation"}, "answer": "B"}, {"num": 34, "section": "GASTROENTEROLOGY", "page": 6, "stem": "Which one is correct regarding gastroesophageal reflux disease?", "options": {"A": "Gastroesophageal reflux is always pathologic", "B": "Main symptom is epigastric pain", "C": "It is described as \"a condition which develops when the reflux of stomach content causes troublesome symptoms and/or complications\"", "D": "Sore throat, cough, hoarse voice, and ear pain are seen in typical GER", "E": "Symptom intensity increases with aging"}, "answer": "C"}, {"num": 35, "section": "GASTROENTEROLOGY", "page": 6, "stem": "Which one of the statements is correct regarding peptic ulcer disease? I. Peptic ulcer is losing of mucosal tissue which exceeds deeply enough to reach or penetrate the muscularis mucosa II. There are 2 main types: gastric ulcer, duodenal ulcer III. Iron supplements are the main cause of peptic ulcer IV. Complications of peptic ulcer are hemorrhage, obstruction, and perforation", "options": {"A": "Only II and III", "B": "Only II and IV", "C": "Only I, II, and III", "D": "Only I, II, and IV", "E": "Only II, III and IV"}, "answer": "D"}, {"num": 36, "section": "GENERAL SURGERY", "page": 6, "stem": "CT abdomen demonstrates a \"whirl sign\" of mesenteric vessels in a patient with severe abdominal pain and vomiting. What is the diagnosis?", "options": {"A": "Intussusception", "B": "Paralytic ileus", "C": "Midgut volvulus", "D": "Acute appendicitis", "E": "Internal hernia"}, "answer": "C"}, {"num": 37, "section": "HISTOLOGY AND EMBRYOLOGY", "page": 6, "stem": "Which of the following digestive tract segments consists of submucosal glands? I- Esophagus II- Stomach III- Duodenum IV- Ileum V- Colon", "options": {"A": "I and II", "B": "II and III", "C": "I and III", "D": "III and IV", "E": "I and V"}, "answer": "C"}, {"num": 38, "section": "HISTOLOGY AND EMBRYOLOGY", "page": 6, "stem": "Which of the following histological features are found in lamina propria of the small intestine? I- Crypts of Lieberkühn II- Lacteal III- Lymphatic nodules IV- Fibroblasts V- Brunner's glands", "options": {"A": "I, II and III", "B": "II, III and IV", "C": "III, IV and V", "D": "I, II, III and IV", "E": "I, II, III, IV and V"}, "answer": "D"}, {"num": 39, "section": "HISTOLOGY AND EMBRYOLOGY", "page": 6, "stem": "Which of the following cells acts as a stem cell in taste buds?", "options": {"A": "Basal cell", "B": "Supporting cell", "C": "Neuroepithelial cell", "D": "Myoepithelial cell", "E": "Serous cell"}, "answer": "A"}, {"num": 40, "section": "HISTOLOGY AND EMBRYOLOGY", "page": 7, "stem": "Which of the following statements about the histological structure of the esophagus is correct?", "options": {"A": "The esophageal mucosa is lined by keratinized stratified squamous epithelium.", "B": "Esophageal cardiac glands are located in the submucosa and secrete slightly acidic mucus.", "C": "The muscularis externa of the middle third consists entirely of smooth muscle.", "D": "Esophageal glands proper are located in the submucosa and secrete mucus to lubricate the luminal surface.", "E": "The muscularis mucosae consists of inner circular and outer longitudinal smooth muscle layers."}, "answer": "D"}, {"num": 41, "section": "HISTOLOGY AND EMBRYOLOGY", "page": 7, "stem": "The structure shown by the question mark in the pancreatic tissue is which of the following?", "options": {"A": "Nucleus of a centroacinar cell", "B": "Nucleus of an acinar cell", "C": "Capillary lumen", "D": "Nucleus of a beta cell", "E": "Lumen of an intercalated duct"}, "answer": "A"}, {"num": 42, "section": "HISTOLOGY AND EMBRYOLOGY", "page": 7, "stem": "The space occupied by the asterisk is the lumen of which of the following?", "options": {"A": "Lymph vessel", "B": "Hepatic artery", "C": "Portal venule", "D": "Portal arteriole", "E": "Central vein"}, "answer": "E"}, {"num": 43, "section": "HISTOLOGY AND EMBRYOLOGY", "page": 7, "stem": "Which of the following is incorrect regarding stomach development?", "options": {"A": "It rotates 90 degrees clockwise around longitudinal axis", "B": "It undergoes anteroposterior axis rotation and its cephalic part moves downward", "C": "Longitudinal axis rotation creates omental bursa", "D": "Anteroposterior axis rotation forms greater omentum", "E": "It causes falciform ligament formation"}, "answer": "E"}, {"num": 44, "section": "HISTOLOGY AND EMBRYOLOGY", "page": 7, "stem": "Which of the following groups of structures develops from the hindgut?", "options": {"A": "Descending colon, sigmoid colon and rectum", "B": "Ascending colon, descending colon and rectum", "C": "Cecum, sigmoid colon and upper part of the anal canal", "D": "Proximal two-thirds of the transverse colon, descending colon and rectum", "E": "Appendix, descending colon and sigmoid colon"}, "answer": "A"}, {"num": 45, "section": "MEDICAL BIOCHEMISTRY", "page": 8, "stem": "Which of the following fatty acids is an essential omega-3 fatty acid?", "options": {"A": "Palmitic acid", "B": "Stearic acid", "C": "Oleic acid", "D": "Alpha-linolenic acid", "E": "Linoleic acid"}, "answer": "D"}, {"num": 46, "section": "MEDICAL BIOCHEMISTRY", "page": 8, "stem": "Which of the following is the most abundant short-chain fatty acid produced by gut microbiota?", "options": {"A": "Butyrate", "B": "Propionate", "C": "Acetate", "D": "Palmitate", "E": "Stearate"}, "answer": "C"}, {"num": 47, "section": "MEDICAL BIOCHEMISTRY", "page": 8, "stem": "Which of the following substances stimulates gastric acid secretion by increasing intracellular cAMP in parietal cells?", "options": {"A": "Acetylcholine", "B": "Histamine", "C": "Somatostatin", "D": "Atropine", "E": "Secretin"}, "answer": "B"}, {"num": 48, "section": "MEDICAL BIOCHEMISTRY", "page": 8, "stem": "Which hormone primarily stimulates pancreatic ductal cells to secrete bicarbonate?", "options": {"A": "Gastrin", "B": "Insulin", "C": "Glucagon", "D": "Secretin", "E": "Somatostatin"}, "answer": "D"}, {"num": 49, "section": "MEDICAL BIOCHEMISTRY", "page": 8, "stem": "A 68-year-old male is admitted to the intensive care unit following a prolonged hypotensive episode during an acute myocardial infarction. Twenty-four hours later, routine blood tests show dramatic abnormalities. The results are as follows: AST 4,850 U/L (reference range 5-40), ALT 3,920 U/L (reference range 5-40), lactate dehydrogenase 5,200 U/L (reference range 120-280), ALP 110 U/L (reference range 30-100), total bilirubin 1.8 mg/dL (reference range 0.1-1.2), INR 1.6 (reference range 0.8-1.1). What is the most likely diagnosis?", "options": {"A": "Viral hepatitis", "B": "Ischemic hepatitis", "C": "Chronic hepatitis", "D": "Alcoholic hepatitis", "E": "Cirrhosis"}, "answer": "B"}, {"num": 50, "section": "MEDICAL BIOCHEMISTRY", "page": 8, "stem": "A 62-year-old male develops painless jaundice and dark urine 3 weeks after completing a 10-day course of amoxicillin-clavulanate for a skin infection. Right upper quadrant ultrasound shows a normal gallbladder and non-dilated bile ducts. Laboratory test results are as follows: AST 95 U/L (reference range 5-40), ALT 110 U/L (reference range 30-100), ALP 390 U/L (reference range 30-100), total bilirubin 6.2 mg/dL (reference range 0.1-1.2), direct bilirubin 5.1 mg/dL (reference range 0.0-0.3), total cholesterol 165 (reference range <200 mg/dL). What is the most likely diagnosis?", "options": {"A": "Viral hepatitis", "B": "MASLD", "C": "Hemolytic anemia", "D": "Primary biliary cholangitis", "E": "Cholestatic drug-induced liver injury"}, "answer": "E"}, {"num": 51, "section": "MEDICAL BIOCHEMISTRY", "page": 9, "stem": "Select the INCORRECT items about the carbohydrates. I. Short term energy is supplied by monosaccharides while polysaccharides are necessary for long term energy. II. In starch amylopectin branches formed by beta 1-4 linkages in every are seen in every 24-30 glucose residues. III. Glycogen molecule is more branched than starch molecule and is the major storage form of carbohydrate in animals. IV. Glycogen in liver tissue is used to supply blood glucose while that in muscle tissues is for its own use. V. Intestinal cells contain sucrase, alpha dextrinase, glucoamylase, lactase, and peptidases on their brush borders. VI. Fibers are complex carbohydrates that have high in glycemic index which can reduce risk of diverticulosis.", "options": {"A": "I and II", "B": "III and IV", "C": "IV and VI", "D": "II and VI", "E": "III and V"}, "answer": "D"}, {"num": 52, "section": "MEDICAL BIOCHEMISTRY", "page": 9, "stem": "Select the INCORRECT items about the regulation of carbohydrate metabolism in liver tissue. I. Glycogen synthase, glycogen phosphorylase, PFK-1 and pyruvate kinase are covalently modified by glucagon. II. Insulin dephosphorylates and activates pyruvate kinase while fructose 1,6- bisphosphate is the positive allosteric modulator. III. Fructose 6-P, Fructose 2,6- bisphosphate, and AMP are allosteric activators of PFK-1, while citrate inhibits it. IV. Ca2+ activates glycogen synthase enzyme by promoting phosphorylation while ATP inactivate it. V. Glucokinase is the liver isoenzyme which has a high Km and low affinity for glucose and not inhibited by glucose 6- phosphate. VI. Chronically high insulin would upregulate liver isoenzyme glukokinase by increasing its gene transcription.", "options": {"A": "I and II", "B": "III and V", "C": "I and IV", "D": "III and IV", "E": "II and V"}, "answer": "C"}, {"num": 53, "section": "MEDICAL BIOCHEMISTRY", "page": 9, "stem": "Choose the INCORRECT item about diseases of carbohydrate metabolism.", "options": {"A": "Aldolase B is the deficient enzyme in hereditary fructose intolerance causing hypoglycemia, vomiting and jaundice.", "B": "Glucose-6-P dehydrogenase deficiency of the pentose phosphate pathway leads to NADH depletion in antioxidant systems.", "C": "In galactosemia, galactose 1-P accumulation causes liver damage, mental retardation and cataracts.", "D": "Glucose-6-phosphatase enzyme is deficient in liver in Von Gierke's disease which leads to hypoglycemia.", "E": "Pyruvate kinase deficiency is inherited autosomal recessively leading to congenital non-spherocytic hemolytic anemia."}, "answer": "B"}, {"num": 54, "section": "MEDICAL BIOCHEMISTRY", "page": 10, "stem": "Select the INCORRECT item about the carbohydrate metabolism.", "options": {"A": "In the well-fed state, gluconeogenesis is decreased due to the increased activity of fructose 2,6-bisphosphatase.", "B": "During starvation muscle proteins are converted into amino acids and conveyed to liver for gluconeogenesis.", "C": "In the well-fed state excess glucose is converted to acetyl-CoA for fatty acid synthesis.", "D": "During trauma glucose recycling is accelerated and uptake from circulation is reduced because of release of cytokines.", "E": "Epinephrine and glucagon activates hormone sensitive lipase for triglyceride degradation during starvation."}, "answer": "A"}, {"num": 55, "section": "MEDICAL BIOCHEMISTRY", "page": 10, "stem": "Which one of the following sentences about nucleotide metabolism is INCORRECT?", "options": {"A": "PRPP synthetase and PRPP amido transferase are the regulated steps in the de novo purine nucleotide synthesis.", "B": "Purine biosynthesis is regulated in the branch pathways where AMP and GMP inhibit their own synthesis.", "C": "PRPP amido transferase enzyme activity is inhibited by PRPP in purine nucleotide synthesis.", "D": "Aspartate transcarbamoylase is the regulated step in pyrimidine synthesis which is inhibited by CTP and activated by ATP.", "E": "There is also regulation of OMP decarboxylase for pyrimidine synthesis which is competitively inhibited by UMP."}, "answer": "C"}, {"num": 56, "section": "MEDICAL BIOCHEMISTRY", "page": 10, "stem": "The acid environment of the stomach is important in protein digestion because it activates:", "options": {"A": "pepsin", "B": "trypsinogen", "C": "plasminogen", "D": "pepsinogen", "E": "enteropeptidase"}, "answer": "D"}, {"num": 57, "section": "MEDICAL BIOCHEMISTRY", "page": 10, "stem": "Which of the molecules below are absorbed to enterohepatic circulation?", "options": {"A": "Chenodeoxycholic acid", "B": "Taurocholic acid", "C": "Lithocholic acid", "D": "Deoxycholic acid", "E": "Cholic acid"}, "answer": "D"}, {"num": 58, "section": "MEDICAL BIOCHEMISTRY", "page": 10, "stem": "Which of the following vitamins' deficiency would decrease the capacity of liver in metabolizing alcohol?", "options": {"A": "Riboflavin (Vit B2)", "B": "Niacin (Vit B3)", "C": "Pyridoxal (Vit B6)", "D": "Biotin (Vit B7)", "E": "Thiamine (Vit B1)"}, "answer": "B"}, {"num": 59, "section": "MEDICAL BIOCHEMISTRY", "page": 10, "stem": "Which of the following choices is correct regarding the following 5 sentences? 1. Glycerol liberated by the complete digestion of triglycerides can not be used in the re-assembly of triglycerides in the intestinal epithelial cells. 2. Fatty acids are actively transported through epithelial cells. 3. Glucose, galactose and fructose are actively transported with Na co-transport. 4. Amino acid transport through epithelial cells require pyridoxal phosphate. 5. NH3, produced by bacteria in the colon is absorbed in the portal circulation and is rapidly removed by the liver.", "options": {"A": "1, 2 and 5 are correct", "B": "3, 4 and 5 are correct", "C": "1, 3 and 5 are correct", "D": "1, 4 and 5 are correct", "E": "1, 2, and 4 are correct"}, "answer": "D"}, {"num": 60, "section": "MEDICAL BIOCHEMISTRY", "page": 10, "stem": "Which one of the enzyme below catalyzes the rate limiting step in heme biosynthesis?", "options": {"A": "δ-aminolevulinic acid synthase (ALA)", "B": "ALA dehydratase", "C": "Porphobilinogen deaminase", "D": "Protoporphyrinogen oxidase", "E": "Ferrochelatase"}, "answer": "A"}, {"num": 61, "section": "MEDICAL BIOCHEMISTRY", "page": 11, "stem": "Which enzyme catalyzes the conversion of heme to biliverdin during the breakdown of bilirubin?", "options": {"A": "Biliverdin reductase", "B": "Heme oxygenase", "C": "UDP-Glucose Deydrogenase", "D": "UDP-Glucuronosyl Transferase", "E": "Glutathione-S-transferase"}, "answer": "B"}, {"num": 62, "section": "MEDICAL BIOCHEMISTRY", "page": 11, "stem": "Which one of the following aminoacid's carbon skeleton can not be diverted to gluconeogenesis?", "options": {"A": "Valine", "B": "Leucine", "C": "Threonine", "D": "Cysteine", "E": "Histidine"}, "answer": "B"}, {"num": 63, "section": "MEDICAL BIOCHEMISTRY", "page": 11, "stem": "Which product of the urea cycle can be diverted to become a substrate of the urea cycle?", "options": {"A": "aspartate", "B": "glutamate", "C": "fumarate", "D": "arginine", "E": "oxaloacetate"}, "answer": "C"}, {"num": 64, "section": "MEDICAL BIOCHEMISTRY", "page": 11, "stem": "Through which of the following amino acids can amino groups of amino acids be diverted to urea synthesis?", "options": {"A": "Aspartate", "B": "Arginine", "C": "Glutamate", "D": "Alanine", "E": "Ornithine"}, "answer": "C"}, {"num": 65, "section": "MEDICAL BIOCHEMISTRY", "page": 11, "stem": "Which of the following statements regarding phosphate metabolism is incorrect?", "options": {"A": "More than 80% of phosphate is stored in bone", "B": "1,25-dihydroxycholecalciferol stimulates intestinal phosphate absorption", "C": "Parathyroid hormone increases renal phosphate reabsorption", "D": "Acidosis enhances phosphate mobilization from bone", "E": "Phosphate absorption occurs via sodium-phosphate cotransport"}, "answer": "C"}, {"num": 66, "section": "MEDICAL GENETICS", "page": 11, "stem": "Patient carrying mutated SERPINA gene (Z allele) produces α1-Antitrypsin protein in his/her liver cells. Mutated Z-α1AT protein can not secrete from liver cells to lung and it is accumulated in liver. Accumulation Z-α1AT protein leads liver disease in the patient. What kind of effect does the mutation have in the liver?", "options": {"A": "Haplosufficiency disorder", "B": "Loss of function disorder", "C": "Missense mutation function disorder", "D": "Gain of function disorder", "E": "Frameshift mutation function disorder"}, "answer": "D"}, {"num": 67, "section": "MEDICAL MICROBIOLOGY", "page": 11, "stem": "Choose the incorrect statement about the treatment of Escherichia coli related gastroenteritis.", "options": {"A": "Rehydration with fluids and electrolytes is important", "B": "Antidiarrheal agents can be given except children <5 years-old", "C": "Empiric antibiotic use is recommended if shigellosis is suspected", "D": "Oral glucose-electrolyte solutions may prevent dehydration in mild cases", "E": "If there is bloody diarrhea avoid to use of antidiarrheal agents"}, "answer": "B"}, {"num": 68, "section": "MEDICAL MICROBIOLOGY", "page": 11, "stem": "Which of the following statements about Salmonella and Shigella infections is incorrect?", "options": {"A": "Shigellosis presents stool with blood, mucus and pus", "B": "Septicemia with Salmonella may progress endocarditis", "C": "Shigella toxin causes cAMP release in intestinal lining", "D": "Salmonella may cause chronic colonization in gallbladder", "E": "Most common sources for salmonellosis are poultry and dairy products"}, "answer": "C"}, {"num": 69, "section": "MEDICAL MICROBIOLOGY", "page": 12, "stem": "Regarding Giardia intestinalis, which one of the following is correct?", "options": {"A": "The trophozoites move by means of cilia.†", "B": "The parasite causes flask-shaped ulcers by invading the colonic mucosa.", "C": "Trophozoites can reach the liver through the portal circulation and cause a liver abscess.", "D": "The cyst is the main form transmitted through contaminated drinking water.", "E": "The diagnosis is based on detecting acid-fast oocysts in stool."}, "answer": "A"}, {"num": 70, "section": "MEDICAL MICROBIOLOGY", "page": 12, "stem": "Which of the following statements about intestinal helminth infections is/are incorrect? I- Undercooked pork meat may cause taeniasis II- Enterobiasis is diagnosed by perianal inspectation III- Neurocysticercosis may cause life- threatening infestation IV- Larvae of Trichinella spiralis can be detected by liver biopsy V- Strongyloides stercoralis related hydatid cysts may form in lungs", "options": {"A": "Only I, II", "B": "Only II, IV", "C": "Only III, IV", "D": "Only IV, V", "E": "Only II, IV, V"}, "answer": "D"}, {"num": 71, "section": "MEDICAL MICROBIOLOGY", "page": 12, "stem": "Which of the following best explains the absence of an effective vaccine against hepatitis C virus (HCV)?", "options": {"A": "HCV has a double-stranded DNA genome", "B": "HCV is transmitted exclusively through contaminated food", "C": "HCV exhibits high genetic variability with multiple genotypes", "D": "HCV cannot establish chronic infection", "E": "HCV lacks an envelope"}, "answer": "C"}, {"num": 72, "section": "MEDICAL MICROBIOLOGY", "page": 12, "stem": "A patient has the following HBV serological profile: HBsAg negative, anti- HBs positive, and total anti-HBc positive. What is the most likely interpretation?", "options": {"A": "Acute HBV infection", "B": "Chronic HBV infection", "C": "Immunity due to vaccination", "D": "Resolved natural HBV infection", "E": "Window period"}, "answer": "D"}, {"num": 73, "section": "MEDICAL MICROBIOLOGY", "page": 12, "stem": "A 67-year-old hospitalized woman develops frequent, foul-smelling watery diarrhea and lower abdominal cramps 10 days after completing a course of broad- spectrum intravenous antibiotics for pneumonia. Colonoscopy reveals raised yellow-white plaques adhering to the colonic mucosa. Which of the following laboratory methods is most appropriate to rapidly confirm the etiology of her diarrhea?", "options": {"A": "Modified acid-fast staining of a fresh stool smear", "B": "Culture on Campy BAP agar under microaerophilic conditions at 42 °C", "C": "Immunoassay for Clostridioides difficile toxins A and B", "D": "Cellophane tape test applied to the perianal skin in the morning", "E": "Enrichment in Selenite F broth followed by subculture on SS agar"}, "answer": "C"}, {"num": 74, "section": "MEDICAL MICROBIOLOGY", "page": 12, "stem": "A 2-year-old child has acute diarrhea. On stool examination the stool is watery with no leukocytes or erythrocytes. Which of the following is the least likely cause?", "options": {"A": "Rotavirus", "B": "Norovirus", "C": "Enterotoxigenic E. coli (ETEC)", "D": "Shigella dysenteriae", "E": "Vibrio cholerae"}, "answer": "D"}, {"num": 75, "section": "MEDICAL MICROBIOLOGY", "page": 13, "stem": "A 30-year-old man eats fried rice at a restaurant. The rice was cooked in the morning and kept at room temperature until it was stir-fried in the evening. He starts vomiting 2 hours after the meal. His friend says that \"fried rice is heated again, so it should be safe.\" Which of the following best explains why the meal still caused illness?", "options": {"A": "The organism invades the intestinal mucosa after it is eaten", "B": "A heat-stable toxin had already formed in the food before reheating", "C": "Spores germinate in the small intestine and release a heat-labile toxin", "D": "The organism makes Shiga-like toxin in the colon", "E": "Reheating turns a heat-labile toxin into a more active form"}, "answer": "B"}, {"num": 76, "section": "MEDICAL MICROBIOLOGY", "page": 13, "stem": "A 22-year-old student has had diarrhea, fever and abdominal pain for 3 days. He ate undercooked chicken at a barbecue 5 days ago. The diarrhea was watery at first and later became bloody. His temperature is 38.5 °C and he has right lower quadrant tenderness, which makes appendicitis a consideration. Which organism is the most likely cause?", "options": {"A": "Campylobacter jejuni", "B": "Vibrio cholerae O139", "C": "Enterotoxigenic E. coli", "D": "Staphylococcus aureus", "E": "Bacillus cereus"}, "answer": "A"}, {"num": 77, "section": "MEDICAL PATHOLOGY", "page": 13, "stem": "About precancerous lesions of oral cavity, which of the followings is not correct?", "options": {"A": "Leukoplakia is a white patch or plaque lesion", "B": "Erythroplakia is a red lesion", "C": "Usually found in adults", "D": "Leukoplakia has a greater risk of malignancy than erithroplakia", "E": "Tobacco use is a common risk factor"}, "answer": "D"}, {"num": 78, "section": "MEDICAL PATHOLOGY", "page": 13, "stem": "Which of the following part of stomach biopsy should be preferred for Helicobacter pylori gastritis?", "options": {"A": "Corpus", "B": "Cardia", "C": "Antrum", "D": "Fundus", "E": "Ulcer"}, "answer": "C"}, {"num": 79, "section": "MEDICAL PATHOLOGY", "page": 13, "stem": "Which of the following gastrointestinal stromal tumor has highest malignant potential?", "options": {"A": "6 cm size, <5/50HPF mitosis, stomach localization", "B": "6 cm size, >5/50HPF mitosis, stomach localization", "C": "6 cm size, <5/50HPF mitosis, jejunum localization", "D": "10 cm size, >5/50HPF mitosis, jejunum localization", "E": "2 cm size, >5/50HPF mitosis, rectum localization"}, "answer": "D"}, {"num": 80, "section": "MEDICAL PATHOLOGY", "page": 13, "stem": "Which of the following statements regarding esophageal pathology is false?", "options": {"A": "Barrett esophagus is associated with chronic gastroesophageal reflux and is characterized by intestinal metaplasia with goblet cells.", "B": "Esophageal squamous cell carcinoma commonly develops in the distal esophagus in association with Barrett esophagus.", "C": "Tobacco smoking and alcohol consumption are important risk factors for esophageal squamous cell carcinoma.", "D": "Achalasia and Plummer-Vinson syndrome are associated with an increased risk of esophageal squamous cell carcinoma.", "E": "Tracheoesophageal fistula is a congenital anomaly that is frequently associated with esophageal atresia."}, "answer": "B"}, {"num": 81, "section": "MEDICAL PATHOLOGY", "page": 14, "stem": "Which of the following statements regarding gastrointestinal infections is incorrect?", "options": {"A": "Cytomegalovirus (CMV) infection is characterized by enlarged cells with owl's eye-like intranuclear inclusions.", "B": "Herpes simplex virus (HSV) infection is characterized by multinucleation, nuclear molding, and inclusions.", "C": "Human papillomavirus (HPV) infection may cause koilocytosis and squamous intraepithelial lesions in the anal canal.", "D": "Pseudomembranous colitis may develop following the use of broad- spectrum antibiotics due to the overgrowth of Clostridioides difficile.", "E": "Yersinia infection preferentially involves the left colon and is characterized by large caseating granulomas."}, "answer": "E"}, {"num": 82, "section": "MEDICAL PATHOLOGY", "page": 14, "stem": "Which of the following statements correctly differentiates Meckel Diverticulum from acquired diverticula?", "options": {"A": "Meckel Diverticulum occurs in the sigmoid colon, while acquired diverticula are most common in the ileum.", "B": "Meckel diverticulum results from increased intraluminal pressure, whereas acquired diverticula result from failure of the vitelline duct to involute.", "C": "A Meckel Diverticulum is a congenital anomaly involving all 3 layers of the bowel wall, whereas an acquired diverticulum typically lacks a muscularis propria.", "D": "Meckel Diverticulum is always associated with malignancy, whereas acquired diverticula are benign.", "E": "Meckel Diverticulum occurs only in adults, whereas acquired diverticula can occur at any age."}, "answer": "C"}, {"num": 83, "section": "MEDICAL PATHOLOGY", "page": 14, "stem": "Which of the following statements regarding gallbladder pathology is correct?", "options": {"A": "Cholesterol supersaturation of bile and gallbladder hypomotility contribute to the formation of cholesterol stones.", "B": "Chronic hemolytic anemia predisposes to the formation of cholesterol stones.", "C": "Acute acalculous cholecystitis typically results from obstruction of the cystic duct by a gallstone.", "D": "Chronic cholecystitis is histologically characterized by predominant neutrophilic infiltration.", "E": "Brown pigment stones typically develop in sterile gallbladder bile."}, "answer": "A"}, {"num": 84, "section": "MEDICAL PATHOLOGY", "page": 14, "stem": "Which of the following statements regarding pancreatic neoplasms is incorrect?", "options": {"A": "Pancreatic ductal adenocarcinoma most commonly arises in the head of the pancreas.", "B": "Mucinous cystic neoplasms predominantly occur in perimenopausal women and are characterized by ovarian-type stroma.", "C": "Serous cystadenoma is a precursor lesion of pancreatic ductal adenocarcinoma.", "D": "Pancreatic ductal adenocarcinoma is characterized by infiltrating neoplastic glands surrounded by a prominent desmoplastic stroma.", "E": "Intraductal papillary mucinous neoplasms are precursor lesions of pancreatic ductal adenocarcinoma and colloid carcinoma."}, "answer": "C"}, {"num": 85, "section": "MEDICAL PATHOLOGY", "page": 15, "stem": "A 35-year-old male presents with recurrent episodes of pruritus, fatigue, and fluctuating jaundice. He reports a 10- year history of inflammatory bowel disease, specifically Ulcerative Colitis (UC). Laboratory tests show persistently elevated cholestatic enzymes. Imaging studies (MRCP) of the biliary tree show multifocal strictures alternating with segments of ductal dilation throughout the intra- and extrahepatic bile ducts, giving a characteristic 'beading' appearance. Given the clinical, serological, and radiological findings, which chronic cholestatic syndrome is the most likely diagnosis?", "options": {"A": "Primary Sclerosing Cholangitis", "B": "Choledocholithiasis", "C": "Diffuse Hepatocellular Disease (e.g., Chronic Viral Hepatitis)", "D": "Extrahepatic Biliary Atresia", "E": "Primary Biliary Cirrhosis"}, "answer": "A"}, {"num": 86, "section": "MEDICAL PATHOLOGY", "page": 15, "stem": "A 54-year-old man is being treated for a chronic condition with a new medication. After approximately two months of continuous use, he develops signs of liver damage, characterized by high transaminases and a subacute onset. The drug he is taking is known to be directly toxic to the liver in even standard doses. This presentation is MOST consistent with which type of drug reaction?", "options": {"A": "Unpredictable Reaction", "B": "Predictable Reaction", "C": "Non-dose-dependent Phenomenon", "D": "Idiosyncratic Reaction", "E": "Hypersensitivity Response"}, "answer": "B"}, {"num": 87, "section": "MEDICAL PATHOLOGY", "page": 15, "stem": "A 45-year-old male presents with a sudden onset of fever, jaundice, and abdominal pain. He recently returned from a trip to South America, where he was in a rural, forested area. Liver biopsy from the acute stage of the disease shows confluent focal necrosis with a predominantly mid-zonal distribution. Microscopically, there are also scattered, shrunken hepatocytes that have undergone acidophilic degeneration and lost their nuclei, forming classic, but non- specific, Councilman bodies. Immunohistochemical staining demonstrates antigens in the Kupffer cells and hepatocytes of the mid-zonal area. Which of the following infections is the most likely diagnosis?", "options": {"A": "Aspergillus fumigatus", "B": "Yellow fever", "C": "Mycobacterium tuberculosis", "D": "Histoplasmosis", "E": "Neisseria gonorrhoeae"}, "answer": "B"}, {"num": 88, "section": "MEDICAL PATHOLOGY", "page": 15, "stem": "Which statements about the chromosomal instability (CIN) pathway of colorectal cancer are TRUE? I. It accounts for about 85% of sporadic colorectal carcinomas. II. KRAS activating mutations occur during the growth of the adenoma. III. Loss of TP53 is a late event that marks the change from adenoma to carcinoma.", "options": {"A": "I and II", "B": "Only I", "C": "Only II", "D": "All of the above", "E": "Only III"}, "answer": "D"}, {"num": 89, "section": "MEDICAL PATHOLOGY", "page": 16, "stem": "A 45-year-old male with a history of heavy alcohol use undergoes a liver biopsy. Light microscopy reveals swollen hepatocytes with disrupted membrane volume control due to ATP and intracellular Ca derangement. Scattered within the cytoplasm of these enlarged cells are eosinophilic, rope-like, irregular inclusions composed of aggregated cytoskeletal keratin filaments. Which specific finding of reversible hepatocellular injury is described?", "options": {"A": "Mallory-Denk Bodies", "B": "Karyolysis", "C": "Microvesicular Steatosis", "D": "Councilman Bodies", "E": "Necrosome Formation"}, "answer": "A"}, {"num": 90, "section": "MEDICAL PATHOLOGY", "page": 16, "stem": "A 35-year-old woman with a history of oral contraceptive use presents for a routine check-up. Imaging reveals an incidental, solitary liver mass. Biopsy of the lesion shows non-neoplastic nodular overgrowth of hepatocytes arranged around a central area of fibrosis. Within this fibrous area, there is a characteristic proliferation of bile ductules and large- caliber vessels. The overall prognosis is excellent. What is the most likely diagnosis for this mass lesion?", "options": {"A": "Hepatic Adenoma", "B": "Hepatocellular Carcinoma", "C": "Focal Nodular Hyperplasia", "D": "Fibrolamellar Carcinoma", "E": "Low-Grade Dysplastic Nodule"}, "answer": "C"}, {"num": 91, "section": "MEDICAL PATHOLOGY", "page": 16, "stem": "A 55-year-old female presents for a routine check-up. She has a history of type 2 diabetes mellitus, a BMI of 32 kg/m2, and hypertension (BP=145/95 mm Hg). Her blood work shows mild elevations in AST and ALT. An abdominal ultrasound suggests fat accumulation in the liver, and a subsequent liver biopsy reveals steatosis, multifocal parenchymal inflammation, hepatocyte ballooning, and sinusoidal fibrosis. Which of the following is the most likely diagnosis, and what is the characteristic inflammatory cell pattern often seen in the portal tracts?", "options": {"A": "Alcoholic Steatohepatitis; Predominantly neutrophilic inflammation", "B": "Isolated Fatty Liver (Steatosis); No or mild hepatic inflammation", "C": "Non-Alcoholic Steatohepatitis; Predominantly lymphocytic inflammation", "D": "Alcoholic Cirrhosis; Mixed micronodular and macronodular pattern", "E": "Wilson's Disease; Loss of steatosis and presence of Mallory bodies"}, "answer": "C"}, {"num": 92, "section": "MEDICAL PATHOLOGY", "page": 16, "stem": "Which of the following statements about inflammatory bowel diseases is correct?", "options": {"A": "Non-caseating granulomas are a characteristic histological feature of ulcerative colitis.", "B": "Crohn's disease typically shows continuous involvement of the colorectal mucosa.", "C": "Fistula formation is more common in ulcerative colitis than in Crohn's disease.", "D": "Long-standing ulcerative colitis is associated with an increased risk of colorectal carcinoma.", "E": "Ulcerative colitis typically spares the rectum."}, "answer": "D"}, {"num": 93, "section": "MEDICAL PATHOLOGY", "page": 17, "stem": "In which of the following conditions do the hepatic cysts typically NOT communicate with the rest of the biliary system?", "options": {"A": "Caroli's disease", "B": "Choledochal cyst", "C": "Autosomal recessive polycystic liver- kidney disease", "D": "Congenital hepatic fibrosis", "E": "Autosomal dominant polycystic liver-kidney disease"}, "answer": "E"}, {"num": 94, "section": "MEDICAL PATHOLOGY", "page": 17, "stem": "Which of the following statements regarding Wilson disease is NOT correct?", "options": {"A": "It is inherited in an autosomal recessive pattern and is caused by mutations in the ATP7B gene on chromosome 13.", "B": "Serum ceruloplasmin levels are typically elevated.", "C": "Kayser-Fleischer rings come from copper deposited in Descemet's membrane of the cornea and are seen in almost all patients with neurological involvement.", "D": "Acute liver failure from Wilson disease may come with Coombs-negative hemolytic anemia.", "E": "24-hour urinary copper excretion is increased."}, "answer": "B"}, {"num": 95, "section": "MEDICAL PATHOLOGY", "page": 17, "stem": "A 6-week-old term infant presents with prolonged jaundice, acholic (pale) stools, and failure to thrive. Ultrasound is inconclusive, and a liver biopsy is performed to differentiate between Extrahepatic Biliary Atresia and Neonatal Hepatitis. Which constellation of histological findings is most strongly suggestive of Extrahepatic Biliary Atresia?", "options": {"A": "Panlobular giant cell transformation of hepatocytes, lobular disarray, and prominent extramedullary hematopoiesis.", "B": "Prominent hepatocellular ballooning, zone 3 necrosis, and a mild, predominantly mononuclear infiltration of portal areas.", "C": "Absence of any inflammation or fibrosis, with only canalicular cholestasis and normal hepatocyte morphology.", "D": "Intact lobular architecture, significant cholestasis with zone 3 accentuation, and a striking ductular reaction with enlarged portal tracts due to edema and fibrosis.", "E": "Widespread microvesicular steatosis with no significant hepatocellular necrosis."}, "answer": "D"}, {"num": 96, "section": "MEDICAL PATHOLOGY", "page": 18, "stem": "A 17-year-old female presents with fatigue and mildly elevated transaminases that have persisted for over 9 months. Her history is negative for significant alcohol use and intravenous drug use. Serological tests for Hepatitis A, B, and C are all negative. Further testing reveals high serum IgG levels and elevated titers of Anti-Smooth Muscle Antibody (SMA). A liver biopsy is performed. Based on this presentation and the information in the lecture, what is the most likely diagnosis and the most characteristic histological finding associated with it?", "options": {"A": "Diagnosis: Chronic Hepatitis C; Histology: Prominent steatosis and lymphoid aggregates in portal tracts.", "B": "Diagnosis: Chronic Hepatitis B; Histology: The presence of ground- glass cells.", "C": "Diagnosis: Primary Biliary Cirrhosis; Histology: Destruction of small to medium bile ducts (florid duct lesion).", "D": "Diagnosis: Autoimmune Hepatitis; Histology: Interface hepatitis with a dense portal infiltrate rich in plasma cells and lymphocytes.", "E": "Diagnosis: Cryptogenic Cirrhosis; Histology: Diffuse macronodules separated by thick fibrous septa."}, "answer": "D"}, {"num": 97, "section": "NUCLEAR MEDICINE", "page": 18, "stem": "Which of the following clinical settings may lead to possibility of false-negative cholescintigraphy findings for acute cholecystitis?", "options": {"A": "Patients fasting longer than 24 hours", "B": "Patients fasting less than 4 hours.", "C": "Cystic duct sign (Dilation proximal to the cystic duct obstruction, misinterpreted as gallbladder).", "D": "Patients receiving hyperalimentation.", "E": "Patients who have chronic cholecystitis."}, "answer": "C"}, {"num": 98, "section": "PEDIATRIC SURGERY", "page": 18, "stem": "Which of the following statement is not true regarding appendicitis in children?", "options": {"A": "Peak age is 11-12 years", "B": "A hungry child rarely has an appendicitis", "C": "Patient may describe severe gastrointestinal symptoms before onset of pain", "D": "Distention of appendix results in activation of visceral pain fibers", "E": "After the inflammatory exudate contacts parietal peritoneum, pain is localized in right lower quadrant"}, "answer": "C"}, {"num": 99, "section": "PHARMACOLOGY", "page": 18, "stem": "Which of the following drugs used in the treatment of gastroesophageal reflux disease (GERD) or peptic ulcer is contraindicated in pregnancy?", "options": {"A": "Famotidine", "B": "Pantoprazole", "C": "Misoprostol", "D": "Sucralfate", "E": "Magnesium hydroxide"}, "answer": "C"}, {"num": 100, "section": "PHARMACOLOGY", "page": 18, "stem": "A patient receiving long-term metoclopramide therapy develops tardive dyskinesia. Which of the following clinical manifestations is most characteristic of this adverse effect?", "options": {"A": "Repetitive involuntary facial movements", "B": "Loss of peripheral sensation", "C": "Progressive muscle weakness", "D": "Sudden loss of consciousness", "E": "Impaired visual accommodation"}, "answer": "A"}, {"num": 101, "section": "PHARMACOLOGY", "page": 18, "stem": "Which of the following antiemetic drug classes is recommended as a first-line component of regimens for the prevention of chemotherapy-induced nausea and vomiting?", "options": {"A": "Muscarinic receptor antagonists", "B": "Histamine H1 receptor antagonists", "C": "Cannabinoids", "D": "Benzodiazepines", "E": "Serotonin 5-HT3 receptor antagonists"}, "answer": "E"}, {"num": 102, "section": "PHARMACOLOGY", "page": 19, "stem": "Which of the following reactions is phase II?", "options": {"A": "Hydrolyses", "B": "Demethylation", "C": "Reductions", "D": "Oxidations", "E": "Sulfonation"}, "answer": "E"}, {"num": 103, "section": "PHARMACOLOGY", "page": 19, "stem": "Which of the following is an important clinical clue suggesting potentially severe mushroom poisoning?", "options": {"A": "Early onset of nausea", "B": "Mild abdominal discomfort", "C": "Delayed onset of symptoms", "D": "Transient episodes of vomiting", "E": "Early onset of diarrhea"}, "answer": "C"}, {"num": 104, "section": "PHYSIOLOGY", "page": 19, "stem": "Which of the following mechanisms contributes most directly to the regulation of gastrointestinal blood flow following a meal?", "options": {"A": "Increased sympathetic vasoconstrictor activity", "B": "Reduced release of local metabolic mediators", "C": "Increased activity of intestinal vasodilator mediators", "D": "Reduced metabolic activity of intestinal epithelial cells", "E": "Increased resistance in the mesenteric arterioles"}, "answer": "C"}, {"num": 105, "section": "PHYSIOLOGY", "page": 19, "stem": "Which of the following conditions is most likely to impair gastric protein digestion?", "options": {"A": "Increased pepsinogen release from chief cells", "B": "Increased gastric mixing during the fed state", "C": "Increased gastric luminal pH following antacid use", "D": "Increased chloride secretion by parietal cells", "E": "Increased vagal stimulation during the cephalic phase"}, "answer": "C"}, {"num": 106, "section": "PHYSIOLOGY", "page": 19, "stem": "A patient undergoes selective vagotomy, resulting in reduced gastric acid secretion. Which of the following mechanisms best explains this reduction?", "options": {"A": "Increased somatostatin release from D cells", "B": "Reduced histamine release from ECL cells", "C": "Increased bicarbonate release from surface cells", "D": "Reduced pepsinogen release from chief cells", "E": "Increased prostaglandin release from mucosal cells"}, "answer": "B"}, {"num": 107, "section": "PHYSIOLOGY", "page": 19, "stem": "Which of the following changes is most likely to occur following selective inhibition of the myenteric plexus?", "options": {"A": "Increased intestinal segmentation frequency", "B": "Increased secretion of intestinal electrolytes", "C": "Enhanced sensitivity of intestinal chemoreceptors", "D": "Reduced absorption of nutrients by enterocytes", "E": "Reduced coordination of peristaltic contractions"}, "answer": "E"}, {"num": 108, "section": "PHYSIOLOGY", "page": 19, "stem": "During prolonged fasting, which of the following metabolic changes is most likely to occur?", "options": {"A": "Increased hepatic glycogen synthesis", "B": "Increased skeletal muscle glucose uptake", "C": "Decreased adipose tissue lipolysis", "D": "Increased hepatic ketone body production", "E": "Decreased hepatic fatty acid oxidation"}, "answer": "D"}, {"num": 109, "section": "PHYSIOLOGY", "page": 19, "stem": "The presence of fat in the distal part of the small intestine indicates that the intestinal phase of digestion is coming to an end and suppresses pancreatic secretion. Which mediators are involved in this process?", "options": {"A": "Serotonin and Dopamine", "B": "Acetylcholine and Arginine", "C": "Cholecystokinin and Secretin", "D": "Enteropeptidase and Trypsin", "E": "Peptide YY and somatostatin"}, "answer": "E"}, {"num": 110, "section": "PHYSIOLOGY", "page": 20, "stem": "Which of the following is not a component of mixed micelles in the intestinal lumen?", "options": {"A": "Monoglycerides", "B": "Vitamin B12", "C": "Cholesterol", "D": "Long-chain fatty acids", "E": "Phospholipids"}, "answer": "B"}, {"num": 111, "section": "PHYSIOLOGY", "page": 20, "stem": "Which of the following statements regarding bile and lipid digestion and absorption is incorrect?", "options": {"A": "Pancreatic lipase hydrolyzes triglycerides into monoglycerides and free fatty acids.", "B": "Bile salts increase the solubility of monoglycerides and long-chain fatty acids in the aqueous intestinal environment by forming mixed micelles.", "C": "After leaving the micelles, monoglycerides and fatty acids enter the enterocytes.", "D": "Within enterocytes, long-chain fatty acids and monoglycerides are re- esterified to form triglycerides, which are subsequently packaged into chylomicrons.", "E": "Chylomicrons are secreted directly into the blood capillaries of the intestinal villi."}, "answer": "E"}, {"num": 112, "section": "PHYSIOLOGY", "page": 20, "stem": "Which of the following statements regarding protein digestion and absorption in the small intestine is incorrect?", "options": {"A": "Pancreatic proteases hydrolyze proteins into smaller peptides.", "B": "Brush border peptidases hydrolyze oligopeptides into smaller peptides and free amino acids.", "C": "Dipeptides and tripeptides must be hydrolyzed into free amino acids before entering enterocytes.", "D": "Amino acids enter enterocytes through Na+-dependent secondary active transport.", "E": "PepT1 mediates the uptake of dipeptides and tripeptides through H+- dependent cotransport."}, "answer": "C"}, {"num": 113, "section": "PHYSIOLOGY", "page": 20, "stem": "Which of the following statements regarding intestinal gas formation is incorrect?", "options": {"A": "Swallowed air contributes to gastrointestinal gas.", "B": "Fermentation of undigested carbohydrates by colonic bacteria produces gases.", "C": "Carbon dioxide can be produced by the reaction between H+ and HCO3- in the intestinal lumen.", "D": "Gases can diffuse from the blood into the intestinal lumen.", "E": "Carbon dioxide is primarily responsible for the unpleasant odor of intestinal gas."}, "answer": "E"}, {"num": 114, "section": "PHYSIOLOGY", "page": 20, "stem": "Which of the following statements regarding the movements of the large intestine is incorrect?", "options": {"A": "Haustral contractions primarily facilitate the mixing of colonic contents.", "B": "Mass movements propel fecal material toward the rectum.", "C": "Gastric distension can stimulate colonic mass movements through the gastrocolic reflex.", "D": "The duodenocolic reflex inhibits colonic mass movements following duodenal distension.", "E": "Colonic motility is regulated by autonomic nerves and gastrointestinal hormones."}, "answer": "D"}, {"num": 115, "section": "PHYSIOLOGY", "page": 21, "stem": "Which of the following statements regarding carbohydrate digestion and absorption in the small intestine is incorrect?", "options": {"A": "Pancreatic amylase hydrolyzes starch into maltose, maltotriose, and α-limit dextrins.", "B": "Brush border enzymes hydrolyze disaccharides into monosaccharides.", "C": "Glucose and galactose enter enterocytes through Na+-dependent secondary active transport.", "D": "Fructose enters enterocytes through Na+-dependent secondary active transport.", "E": "Monosaccharides leave enterocytes through GLUT2 across the basolateral membrane."}, "answer": "D"}, {"num": 116, "section": "PHYSIOLOGY", "page": 21, "stem": "Select the correct statement regarding the sodium absorption mechanisms through intestine.", "options": {"A": "A carrier not necessary for each mechanism.", "B": "An organic solute is necessary.", "C": "At least one electrolyte is necessary.", "D": "Neutral transport takes place in each one.", "E": "All of the above."}, "answer": "A"}, {"num": 117, "section": "PHYSIOLOGY", "page": 21, "stem": "All of the following vitamins have a role in energy metabolism, except ________.", "options": {"A": "Pyridoxine", "B": "Riboflavin", "C": "Vitamin B12", "D": "Niacin", "E": "Pantothenic Acid"}, "answer": "C"}, {"num": 118, "section": "PHYSIOLOGY", "page": 21, "stem": "Which of the following is false for swallowing?", "options": {"A": "The swallowing center, which is located in the medulla and partly in the pons.", "B": "The pharyngeal phase of swallowing is a voluntary process.", "C": "In the pharyngeal phase, impulses from the swallowing center inhibit respiration.", "D": "In the pharyngeal phase epiglottis swing backward to close the laryngeal opening.", "E": "In the esophageal phase, secondary peristalsis is triggered by distension or acid."}, "answer": "B"}, {"num": 119, "section": "PHYSIOLOGY", "page": 21, "stem": "........ serves as the main motor (efferent) swallowing center.", "options": {"A": "Nucleus ambiguus", "B": "Nucleus tractus solitarius", "C": "Trigeminal nucleus", "D": "Prefrontal cortex", "E": "Posterior parietal cortex"}, "answer": "A"}, {"num": 120, "section": "PUBLIC HEALTH", "page": 21, "stem": "A 35-year-old patient in Türkiye presents with intermittent fever, night sweats, and joint pain. Blood cultures confirm brucellosis. Two other members of the same household are also diagnosed with brucellosis within the following month. Which of the following exposures should be investigated first as a possible common source?", "options": {"A": "Eating fresh cheese made from unpasteurized milk", "B": "Eating thoroughly cooked lamb at a family meal", "C": "Drinking untreated water from a household well", "D": "Preparing meals with eggs from backyard chickens", "E": "Sharing drinking glasses with the first household member who became ill"}, "answer": "A"}, {"num": 121, "section": "PUBLIC HEALTH", "page": 22, "stem": "Which of the following drinking water service levels refers to water obtained from an improved source with a round- trip collection time of 30 minutes or less?", "options": {"A": "Surface water", "B": "Limited service", "C": "Unimproved service", "D": "Basic service", "E": "Safely managed service"}, "answer": "D"}, {"num": 122, "section": "PUBLIC HEALTH", "page": 22, "stem": "Which of the following statement is/are the purpose of food additives? I. Improve storage properties II. Decrease healthfulness III. Make food more appealing IV. Improve processing and preparation", "options": {"A": "Only I and II", "B": "Only I, II and III", "C": "Only II, III and IV", "D": "Only I, III and IV", "E": "Only II, III, and IV"}, "answer": "D"}, {"num": 123, "section": "RADIOLOGY", "page": 22, "stem": "Which radiologic modality is more sensitive in assesment of intestinal mucosal patologies?", "options": {"A": "Single contrast flouroscopic imaging", "B": "Contrast enhanced whole body abdominal CT", "C": "Upper abdominal MRI", "D": "Double contrast flouroscopic imaging", "E": "X-Ray imaging"}, "answer": "D"}, {"num": 124, "section": "RADIOLOGY", "page": 22, "stem": "Which of the following radiologic modality is a dynamic imaging?", "options": {"A": "CT", "B": "MRI", "C": "Nuclear scintigraphy", "D": "Fluoroscopy", "E": "X-Ray Graphy"}, "answer": "D"}, {"num": 125, "section": "MODULE QUESTIONS", "page": 22, "stem": "A 50 year old men presents to the doctor following 3 weeks of nausea and vomiting. His skin and eyes are yellow. His urine is tea colored. Serum total bilirubin is 5 mg/dl and direct bilirubin is 4 mg/dl. What is the cause of tea colored urine for this patient?", "options": {"A": "Hemoglobinuria", "B": "Dehydratation", "C": "Elevated serum direct bilirubin", "D": "Proteinuria", "E": "Myoglobinuria"}, "answer": "C"}, {"num": 126, "section": "MODULE QUESTIONS", "page": 22, "stem": "A 37-year-old man presents to your primary care practice following 5 days of nausea and mild right upper quadrant pain. His wife insisted he to see a doctor because his skin and eyes are yellow. He feels weakness, but he has no other complaints. All of the followings are important questions to ask this patient except?", "options": {"A": "Have you got any peptic ulcer history?", "B": "Is there any the yellow/brown discoloration of the urine?", "C": "Is there any pale, putty-colored stool?", "D": "Are you using any herbal product?", "E": "Are you itching?"}, "answer": "A"}, {"num": 127, "section": "MODULE QUESTIONS", "page": 22, "stem": "A 35-year-old female is planning a pregnancy. HbsAg (+) was detected in blood test. What are the appropriate recommendations for this patient?", "options": {"A": "It should be stated that it is inconvenient to conceive.", "B": "HBV DNA, liver function tests and abdominal USG should be checked.", "C": "She can become pregnant without the further examination.", "D": "Immediate hepatitis treatment should be arranged.", "E": "No special follow-up is required during pregnancy."}, "answer": "B"}, {"num": 128, "section": "MODULE QUESTIONS", "page": 23, "stem": "Which one is the correct about jaundice?", "options": {"A": "Pale stools and dark urine are characteristic of the jaundice of hemolytic anemia", "B": "Bilirubin is used by the liver in the synthesis of red blood cells", "C": "Itching may be a sign of obstructive jaundice", "D": "It is always seen in the neonates", "E": "Bile drainage is essential treatment in all types of jaundice"}, "answer": "C"}, {"num": 129, "section": "MODULE QUESTIONS", "page": 23, "stem": "The serological results for hepatitis in a 20-year-old adult are as follows: HBsAg (-), anti-HBs 800 IU/ml, anti-HBc IgG (-), anti-HBc IgM (-), HBeAg (-), anti- HBe (-). Which of the following is correct for this person?", "options": {"A": "Acute hepatitis B infection", "B": "Chronic hepatitis B infection", "C": "Immune due to hepatitis B infection one year ago", "D": "Not vaccinated, no hepatitis B infection", "E": "Immune with hepatitis B vaccine"}, "answer": "E"}, {"num": 130, "section": "MODULE QUESTIONS", "page": 23, "stem": "How does hepatitis B virus spread? 1. Unprotected sexual contact 2. Needle sticks or sharps exposures on the job 3. From mother to baby during birth", "options": {"A": "Only 1", "B": "Only 1 and 2", "C": "1, 2 and 3", "D": "Only 2 and 3", "E": "Only 1 and 3"}, "answer": "C"}, {"num": 131, "section": "MODULE QUESTIONS", "page": 23, "stem": "Vaccines have been developed to protect against which hepatitis viruses?", "options": {"A": "Hepatitis A", "B": "Hepatitis B", "C": "Hepatitis C", "D": "Hepatitis D", "E": "Hepatitis A and Hepatitis B"}, "answer": "E"}, {"num": 132, "section": "MODULE QUESTIONS", "page": 23, "stem": "Which of the following is not a prevention strategy for mother-to-child transmission of HBV infection?", "options": {"A": "Universal screening of pregnant persons for HBsAg during each pregnancy", "B": "HBV DNA testing for HBsAg-positive pregnant persons at 26-28 weeks to guide the use of maternal antiviral therapy during pregnancy", "C": "Case management of HBsAg-positive mothers and their infants", "D": "Provision of immunoprophylaxis for infants born to infected mothers, including hepatitis B vaccine and hepatitis B immune globulin within 12 hours of birth", "E": "Routine vaccination of all infants with the hepatitis B vaccine series, with the first dose administered within 24 weeks of birth"}, "answer": "E"}, {"num": 133, "section": "MODULE QUESTIONS", "page": 23, "stem": "Which of the following immunization method is true for the immunization of a baby born to a HbsAg positive mother?", "options": {"A": "One dose of HBV vaccine in the first 48 hours", "B": "HBV vaccine schedule at birth, 1st and 6 months", "C": "One dose of immune globuline in the first 48 hours", "D": "HBV hiperimmune globuline 0.5 ml im, in the first 72 hours", "E": "HBV hiperimmune globuline + HBV vaccine in the first 24 hours"}, "answer": "E"}, {"num": 134, "section": "HISTOLOGY AND EMBRYOLOGY – PRACTICAL QUESTIONS", "page": 24, "stem": "Which tissue is seen in the below micrograph, and which structure is indicated with number 3?", "options": {"A": "Stomach, surface mucous cells", "B": "Duodenum, Brunner's glands", "C": "Jejunum, crypts of Lieberkühn", "D": "Ileum, villus", "E": "Colon, mucosal glands"}, "answer": "D"}, {"num": 135, "section": "HISTOLOGY AND EMBRYOLOGY – PRACTICAL QUESTIONS", "page": 24, "stem": "Choose the name of the structure and the component indicated by the arrow?", "options": {"A": "Filiform papilla, lamina propria", "B": "Fungiform papilla, Von Ebner gland", "C": "Foliate papilla, skeletal muscle", "D": "Circumvallate papilla, crypt", "E": "Foliate papilla, taste bud"}, "answer": "E"}, {"num": 136, "section": "HISTOLOGY AND EMBRYOLOGY – PRACTICAL QUESTIONS", "page": 24, "stem": "The area outlined by blue dashed line shows which of the following structures in the pancreatic tissue?", "options": {"A": "Acinus", "B": "Islet of Langerhans", "C": "Intercalated duct", "D": "Intralobular duct", "E": "Interlobular duct"}, "answer": "B"}, {"num": 137, "section": "MEDICAL BIOCHEMISTRY – PRACTICAL QUESTIONS", "page": 24, "stem": "Which one of the following best describes the action of Arsenide in transamination experiment?", "options": {"A": "Enhances the activity of transaminase enzymes", "B": "Involves in the transfer of α-amino from an amino acid to α-keto acid", "C": "Stains amino acids and α-keto acids to visualize in paper chromatography", "D": "Prevents lipoic acid to serve as a cofactor for dehydrogenase enzymes", "E": "Stops the transamination reaction by degrading the enzyme"}, "answer": "D"}, {"num": 138, "section": "MEDICAL MICROBIOLOGY – PRACTICAL QUESTIONS", "page": 25, "stem": "A 24-year-old woman presents with fever, abdominal cramps, tenesmus, and frequent small-volume bloody diarrhea. Her symptoms started two days after returning from a group camping trip, during which several participants subsequently developed similar gastrointestinal symptoms. Stool culture is performed. On MacConkey agar, the organism produces non-lactose- fermenting colonies, while on Hektoen enteric agar green colonies without black centers are observed. Biochemical testing reveals a K/A reaction on TSI agar without gas or H2S production. The organism is non-motile, citrate negative, and urease negative. Based on the clinical presentation, culture characteristics, and biochemical test results, what is the most likely presumptive diagnosis?", "options": {"A": "Salmonella enterica", "B": "Shigella species", "C": "Escherichia coli O157:H7", "D": "Campylobacter jejuni", "E": "Yersinia enterocolitica"}, "answer": "B"}, {"num": 139, "section": "MEDICAL MICROBIOLOGY – PRACTICAL QUESTIONS", "page": 25, "stem": "A 22-month-old girl is brought to the clinic because of poor weight gain over the past six months. Despite a good appetite, her weight has fallen below the 5th percentile, while her height remains at the 25th percentile. She passes two or three bulky, greasy, foul-smelling stools each day. She has had no fever, vomiting, or blood in her stools. The image below shows the cyst form of the parasite detected in her stool, as observed in an iodine-stained wet mount using a 40× objective. Which of the following is the most likely diagnosis?", "options": {"A": "Amebiasis", "B": "Cryptosporidiosis", "C": "Giardiasis", "D": "Cyclosporiasis", "E": "Cystoisosporiasis"}, "answer": "C"}, {"num": 140, "section": "MEDICAL PATHOLOGY – PRACTICAL QUESTIONS", "page": 26, "stem": "A 72-year-old male presents with abdominal pain, rectal bleeding, and changes in bowel behavior. Endoscopy reveals a polyp, with a papillary surface. A subsequent resection specimen is sectioned, and a slide is prepared from this polyp. Microscopy shows adenomatous epithelial cells forming numerous irregular, finger-like projections supported by a central core of lamina propria. The adenomatous cells exhibit nuclear stratification, crowding, and elongated, hyperchromatic nuclei. What is the most accurate histological diagnosis for this polyp?", "options": {"A": "Tubular Adenoma with high grade dysplasia", "B": "Villous Adenoma with low grade dysplasia", "C": "Tubular Adenoma with low grade dysplasia", "D": "Villous Adenoma with high grade dysplasia", "E": "Intestinal-type Adenocarcinoma"}, "answer": "B"}, {"num": 141, "section": "MEDICAL PATHOLOGY – PRACTICAL QUESTIONS", "page": 26, "stem": "A 45 years old male patient with chronic hepatitis B, complaining right-sided discomfort and pain, admitted to the outpatient clinic. A mass lesion was discovered in liver during radiological evaluations. What is the most probable diagnosis according the following microscopic images of his mass lesion (left side: H&E stain, right side: CD34 immunohistochemical stain)?", "options": {"A": "Cholangiocellular carcinoma", "B": "Hemangioendothelioma", "C": "Cavernous hemangioma", "D": "Hepatocellular carcinoma", "E": "Mucinous adenocarcinoma"}, "answer": "D"}, {"num": 142, "section": "MEDICAL PATHOLOGY – PRACTICAL QUESTIONS", "page": 26, "stem": "A 51-year-old female presents with right upper quadrant abdominal tenderness. She has a history of obesity and Diabetes Mellitus. Laboratory tests show elevated transaminase levels, and radiology reveals hepatomegaly. A liver tru-cut biopsy is performed. The biopsy image reveals macrovesicular steatosis, lobular inflammation and early perivenular/pericellular fibrosis. Which of the following is the most likely pathological diagnosis?", "options": {"A": "Chronic Viral Hepatitis B", "B": "Cholangiocellular Carcinoma", "C": "Hepatocellular Carcinoma", "D": "Steatohepatitis", "E": "Cavernous Hemangioma"}, "answer": "D"}, {"num": 143, "section": "MEDICAL PATHOLOGY – PRACTICAL QUESTIONS", "page": 27, "stem": "A 57-year-old male presents with continuous severe epigastric pain, nausea, dyspepsia, hemorrhage, and weight loss. Endoscopic examination reveals an ulcerated lesion. Gross examination of the resected specimen shows an ulcerating mass lesion. Microscopic examination of the non- tumoral area reveals lymphoplasmocytic inflammation, lymphoid follicles, and intraepithelial neutrophils, with a modified Giemsa stain showing curved, rod-shaped organisms. The tumoral area is confirmed as adenocarcinoma, showing glandular structures. Based on the clinical and pathological findings, which statement is most likely TRUE regarding the non-tumoral pathology?", "options": {"A": "The non-tumoral pathology is autoimmune gastritis, primarily located in the stomach body and associated with parietal cell antibodies.", "B": "The identified organism, Helicobacter pylori, is typically associated with gastritis that protects against the development of intestinal metaplasia.", "C": "The non-tumoral area: H. pylori gastritis, is the most common form of chronic gastritis and is associated with an increased risk of gastric adenocarcinoma.", "D": "The non-tumoral area primarily shows chronic atrophic gastritis with neuroendocrine cell hyperplasia, which is generally not linked to adenocarcinoma.", "E": "The glandular structures seen in the adenocarcinoma suggest a diffuse type, which arises from discohesive cells rather than an intestinal type."}, "answer": "C"}];
@@ -528,23 +895,26 @@ const DISPUTED_NOTES = {
 };
 
 const STORAGE_KEY = "y3c2_2026_exam_marks_v3";
-let state = JSON.parse(
-  localStorage.getItem(STORAGE_KEY) ||
-  localStorage.getItem("y3c2_2026_exam_marks_v2") ||
-  localStorage.getItem("y3c2_2026_exam_marks_v1") ||
-  '{"marks":{},"picks":{},"blind":false,"ana":4,"anaMax":8,"pblHoca":3}'
-);
+const THEME_KEY = "y3c2_2026_theme";
+
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("y3c2_2026_exam_marks_v2") || '{"marks":{},"picks":{},"blind":false,"ana":4,"anaMax":8,"pblHoca":3}');
 if (!state.marks) state.marks = {};
 if (!state.picks) state.picks = {};
 if (typeof state.blind !== "boolean") state.blind = false;
 if (!state.anaMax) state.anaMax = 8;
-state.ana = Math.max(0, Math.min(state.anaMax, Number(state.ana ?? 4)));
-state.pblHoca = Math.max(0, Math.min(3, Number(state.pblHoca ?? 3)));
-localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
-if (window.innerWidth <= 960) {
-  document.getElementById("det-summary").open = false;
+// Theme initialization
+function applyTheme(theme) {
+  const t = theme === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", t);
+  document.getElementById("btn-theme").textContent = t === "light" ? "🌙" : "☀️";
+  localStorage.setItem(THEME_KEY, t);
 }
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute("data-theme") || "dark";
+  applyTheme(cur === "dark" ? "light" : "dark");
+}
+applyTheme(localStorage.getItem(THEME_KEY) || "dark");
 
 document.getElementById("sel-ana-max").value = String(state.anaMax);
 document.getElementById("inp-ana").max = state.anaMax;
@@ -555,14 +925,51 @@ function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
+function setMobileTab(tab) {
+  document.body.setAttribute("data-mobile-tab", tab);
+  ["questions", "summary", "tools"].forEach(t => {
+    const btn = document.getElementById("mnav-" + t);
+    if (btn) btn.classList.toggle("active", t === tab);
+  });
+  if (tab === "tools") {
+    closeAllDrawers();
+    document.getElementById("panel-tools").classList.add("open");
+  } else {
+    closeAllDrawers();
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function closeAllDrawers() {
+  ["panel-tools", "panel-manual", "panel-paste"].forEach(id => {
+    document.getElementById(id).classList.remove("open");
+  });
+}
+
+function toggleDrawer(which) {
+  const targetId = "panel-" + which;
+  const el = document.getElementById(targetId);
+  const wasOpen = el.classList.contains("open");
+  closeAllDrawers();
+  if (!wasOpen) {
+    if (which === "manual") buildFastGrid();
+    el.classList.add("open");
+    el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
 function updateBlindBtn() {
   const btn = document.getElementById("btn-blind");
+  const ico = document.getElementById("blind-ico");
+  const lbl = document.getElementById("blind-lbl");
   if (state.blind) {
     btn.classList.add("blind-on");
-    btn.textContent = "👁️ Cevapları Göster (Kör Mod Açık)";
+    ico.textContent = "👁️";
+    lbl.textContent = "Cevapları Göster";
   } else {
     btn.classList.remove("blind-on");
-    btn.textContent = "🙈 Cevapları Gizle (Kör Mod)";
+    ico.textContent = "🙈";
+    lbl.textContent = "Kör Mod";
   }
 }
 
@@ -590,21 +997,6 @@ function saveInputs() {
   saveState();
 }
 
-function toggleFastPanel(which) {
-  const pManual = document.getElementById("panel-manual");
-  const pPaste = document.getElementById("panel-paste");
-  const wasManual = pManual.classList.contains("open");
-  const wasPaste = pPaste.classList.contains("open");
-  pManual.classList.remove("open");
-  pPaste.classList.remove("open");
-  if (which === "manual" && !wasManual) {
-    buildFastGrid();
-    pManual.classList.add("open");
-  } else if (which === "paste" && !wasPaste) {
-    pPaste.classList.add("open");
-  }
-}
-
 function buildFastGrid() {
   const grid = document.getElementById("fast-grid");
   grid.innerHTML = "";
@@ -615,8 +1007,8 @@ function buildFastGrid() {
     const div = document.createElement("div");
     div.className = "fast-item";
     div.innerHTML = `
-      <span><b>${SHORT_NAMES[sec] || sec}</b> <span style="color:var(--muted)">(/ ${qs.length})</span></span>
-      <input type="number" min="0" max="${qs.length}" value="${curC}" data-sec="${sec}" class="fast-sec-inp">
+      <span><b>${SHORT_NAMES[sec] || sec}</b> <span style="color:var(--muted)">/ ${qs.length}</span></span>
+      <input type="number" class="inp fast-sec-inp" min="0" max="${qs.length}" value="${curC}" data-sec="${sec}">
     `;
     grid.appendChild(div);
   }
@@ -635,7 +1027,8 @@ function applyFastCounts() {
   saveState();
   renderQuestions();
   renderSummary();
-  toggleFastPanel("none");
+  closeAllDrawers();
+  if (window.innerWidth <= 900) setMobileTab("summary");
 }
 
 function applyPastedAnswers() {
@@ -717,7 +1110,6 @@ function setMark(qnum, val) {
 }
 
 function computeScenario(mode) {
-  // mode: "min" (? yokmuş gibi / hariç), "max" (? = Doğru)
   const theorCount = QUESTIONS.filter(q => THEORETICAL_SECTIONS.includes(q.section)).length; // 124
   const totalUnits = theorCount + 28; // 152
   const u = 90.0 / totalUnits;
@@ -788,14 +1180,6 @@ function computeScenario(mode) {
   const rounded = Math.round(rawTotal);
 
   return { u, totalUnits, theorCount, theorCorrect, totalBarajMiss, theorPts, pblC, pblUnc, pblQ: pblQs.length, pblPts, anaPts, practPts, rawTotal, rounded, secStats, practStats };
-}
-
-function stylePill(id, score) {
-  const el = document.getElementById(id);
-  el.classList.remove("pass", "fail", "warn");
-  if (score >= 45) el.classList.add("pass");
-  else if (score >= 40) el.classList.add("warn");
-  else el.classList.add("fail");
 }
 
 function binomialExpectedMiss(U, p, C, baraj) {
@@ -899,24 +1283,32 @@ function computeProbabilistic() {
   return { u, totalUnits, pGlobal, theorCount, theorCorrect, totalBarajMiss, theorPts, pblC, pblUnc, pblP, pblHasOwn, pblExpC, pblQ: pblQs.length, pblPts, anaPts, practPts, rawTotal, rounded, secStats, practStats };
 }
 
+function stylePill(id, score) {
+  const el = document.getElementById(id);
+  el.classList.remove("pass", "fail", "warn");
+  if (score >= 45) el.classList.add("pass");
+  else if (score >= 40) el.classList.add("warn");
+  else el.classList.add("fail");
+}
+
 function renderSummary() {
   const sMin = computeScenario("min");
   const sProb = computeProbabilistic();
   const sMax = computeScenario("max");
   const totalUnc = Object.values(state.marks).filter(m => m === "U").length;
 
-  document.getElementById("val-min").textContent = sMin.rounded + " (" + sMin.rawTotal.toFixed(1) + ")";
   document.getElementById("val-prob").textContent = sProb.rounded + " (" + sProb.rawTotal.toFixed(1) + ")";
-  document.getElementById("val-max").textContent = sMax.rounded + " (" + sMax.rawTotal.toFixed(1) + ")";
+  document.getElementById("val-min").textContent = String(sMin.rounded);
+  document.getElementById("val-max").textContent = String(sMax.rounded);
   document.getElementById("val-baraj").textContent =
     totalUnc === 0
       ? String(sMin.totalBarajMiss)
       : (sProb.totalBarajMiss < 0.05 ? "0" : sProb.totalBarajMiss.toFixed(1));
-  document.getElementById("val-baraj").title = `En İyi: ${sMax.totalBarajMiss} · Beklenen: ${sProb.totalBarajMiss.toFixed(2)} · En Kötü: ${sMin.totalBarajMiss}`;
+  document.getElementById("pill-baraj").title = `En İyi: ${sMax.totalBarajMiss} · Beklenen: ${sProb.totalBarajMiss.toFixed(2)} · En Kötü: ${sMin.totalBarajMiss}`;
   document.getElementById("val-unc").textContent = String(totalUnc);
 
-  stylePill("pill-min", sMin.rounded);
   stylePill("pill-prob", sProb.rounded);
+  stylePill("pill-min", sMin.rounded);
   stylePill("pill-max", sMax.rounded);
 
   const bPill = document.getElementById("pill-baraj");
@@ -927,6 +1319,7 @@ function renderSummary() {
 
   const marked = Object.keys(state.marks).length;
   document.getElementById("val-prog").textContent = marked + "/" + QUESTIONS.length;
+  document.getElementById("progress-fill").style.width = ((marked / QUESTIONS.length) * 100).toFixed(1) + "%";
   document.getElementById("lbl-ana-pts").textContent = "= " + sProb.anaPts.toFixed(2) + "p";
 
   const tbody = document.getElementById("tbody-summary");
@@ -937,9 +1330,13 @@ function renderSummary() {
     const stMin = sMin.secStats[sec];
     const stMax = sMax.secStats[sec];
     const tr = document.createElement("tr");
-    tr.onclick = () => { document.getElementById("sel-section").value = sec; renderQuestions(); };
+    tr.onclick = () => {
+      document.getElementById("sel-section").value = sec;
+      renderQuestions();
+      if (window.innerWidth <= 900) setMobileTab("questions");
+    };
     const cls = st.expMiss >= 0.005 ? "badge-bad" : "badge-ok";
-    const uncTag = st.unc > 0 ? ` <span style="color:var(--amber);font-size:10.5px;">(+${st.unc}?)</span>` : "";
+    const uncTag = st.unc > 0 ? ` <span style="color:var(--amber);font-size:11px;">(+${st.unc}?)</span>` : "";
     const pct = Math.round(st.p * 100);
     const rateHtml = st.hasOwnRate
       ? `<span>%${pct}</span>`
@@ -949,7 +1346,7 @@ function renderSummary() {
       : "-" + (Math.abs(st.expMiss - Math.round(st.expMiss)) < 0.005 ? String(Math.round(st.expMiss)) : st.expMiss.toFixed(2));
     tr.innerHTML = `
       <td>${SHORT_NAMES[sec]}</td>
-      <td class="r">${st.c} / ${st.Q}${uncTag}</td>
+      <td class="r">${st.c}/${st.Q}${uncTag}</td>
       <td class="r">${rateHtml}</td>
       <td class="r">${st.baraj}</td>
       <td class="r ${cls}" title="En İyi: ${stMax.miss} · Beklenen: ${st.expMiss.toFixed(2)} · En Kötü: ${stMin.miss}">${missTxt}</td>
@@ -960,7 +1357,7 @@ function renderSummary() {
   const extraRows = [
     {
       sec: "MODULE QUESTIONS",
-      txt: `${sProb.pblC} / ${sProb.pblQ}${sProb.pblUnc ? ` (+${sProb.pblUnc}?)` : ""}`,
+      txt: `${sProb.pblC}/${sProb.pblQ}${sProb.pblUnc ? ` (+${sProb.pblUnc}?)` : ""}`,
       rate: sProb.pblHasOwn ? `%${Math.round(sProb.pblP * 100)}` : `~%${Math.round(sProb.pblP * 100)}`,
       info: sProb.pblPts.toFixed(2) + "p"
     },
@@ -968,7 +1365,7 @@ function renderSummary() {
       const ps = sProb.practStats[sec];
       return {
         sec,
-        txt: `${ps.c} / ${ps.Q}${ps.unc ? ` (+${ps.unc}?)` : ""}`,
+        txt: `${ps.c}/${ps.Q}${ps.unc ? ` (+${ps.unc}?)` : ""}`,
         rate: ps.hasOwnRate ? `%${Math.round(ps.p * 100)}` : `~%${Math.round(ps.p * 100)}`,
         info: ps.pts.toFixed(2) + "p"
       };
@@ -976,9 +1373,13 @@ function renderSummary() {
   ];
   for (const r of extraRows) {
     const tr = document.createElement("tr");
-    tr.onclick = () => { document.getElementById("sel-section").value = r.sec; renderQuestions(); };
+    tr.onclick = () => {
+      document.getElementById("sel-section").value = r.sec;
+      renderQuestions();
+      if (window.innerWidth <= 900) setMobileTab("questions");
+    };
     tr.innerHTML = `
-      <td style="color:var(--blue)">${SHORT_NAMES[r.sec]}</td>
+      <td style="color:var(--accent)">${SHORT_NAMES[r.sec]}</td>
       <td class="r">${r.txt}</td>
       <td class="r" style="color:var(--muted)">${r.rate}</td>
       <td class="r">-</td>
@@ -989,10 +1390,10 @@ function renderSummary() {
 
   const perPin = (8.0 * sProb.u / (state.anaMax || 8)).toFixed(2);
   document.getElementById("div-breakdown").innerHTML = `
-    <strong>Tahmini Dağılım (Ders % · Binomial Baraj):</strong><br>
-    • Teorik: <b>${sProb.theorCorrect.toFixed(1)}</b>/${sProb.theorCount} beklenen doğru, Baraj cezası: <b>-${(sProb.totalBarajMiss * sProb.u).toFixed(2)}p</b> (${sProb.totalBarajMiss.toFixed(2)} eksik) → <b>${sProb.theorPts.toFixed(2)}p</b><br>
-    • PBL (Hoca + Yazılı): <b>${sProb.pblPts.toFixed(2)}p</b> · Pratikler (Zil ${state.ana}/${state.anaMax} × ${perPin}p dahil): <b>${sProb.practPts.toFixed(2)}p</b><br>
-    • <b>Tahmini: ${sProb.rawTotal.toFixed(2)} → ${sProb.rounded}</b> · Min: <b>${sMin.rounded}</b> · Maks: <b>${sMax.rounded}</b> (Genel oran: %${Math.round(sProb.pGlobal * 100)})
+    <strong>Tahmini Dağılım (Ders % · Binomial Baraj)</strong><br>
+    • Teorik: <b>${sProb.theorCorrect.toFixed(1)}</b>/${sProb.theorCount} doğru · Baraj: <b>-${(sProb.totalBarajMiss * sProb.u).toFixed(2)}p</b> (${sProb.totalBarajMiss.toFixed(2)} eksik) → <b>${sProb.theorPts.toFixed(2)}p</b><br>
+    • PBL: <b>${sProb.pblPts.toFixed(2)}p</b> · Pratikler (Zil ${state.ana}/${state.anaMax} × ${perPin}p): <b>${sProb.practPts.toFixed(2)}p</b><br>
+    • <b>Tahmini: ${sProb.rawTotal.toFixed(2)} → ${sProb.rounded}</b> · Min: <b>${sMin.rounded}</b> · Maks: <b>${sMax.rounded}</b> · Genel: %${Math.round(sProb.pGlobal * 100)}
   `;
 }
 
@@ -1025,11 +1426,14 @@ function renderQuestions() {
       const b = document.createElement("div");
       b.className = "sec-banner";
       b.innerHTML = `
-        <span>${SHORT_NAMES[q.section] || q.section} (${q.section})</span>
+        <div>
+          <span class="sec-title">${SHORT_NAMES[q.section] || q.section}</span>
+          <span class="sec-sub">${q.section}</span>
+        </div>
         <div class="sec-bulk">
-          <button onclick="fillRemainingInSection('${q.section}', 'C')">Kalanları ✓ Yap</button>
-          <button onclick="fillRemainingInSection('${q.section}', 'U')">Kalanları ? Yap</button>
-          <button onclick="fillRemainingInSection('${q.section}', 'W')">Kalanları ✗ Yap</button>
+          <button onclick="fillRemainingInSection('${q.section}', 'C')">Kalanları ✓</button>
+          <button onclick="fillRemainingInSection('${q.section}', 'U')">Kalanları ?</button>
+          <button onclick="fillRemainingInSection('${q.section}', 'W')">Kalanları ✗</button>
         </div>
       `;
       list.appendChild(b);
@@ -1056,7 +1460,7 @@ function renderQuestions() {
       if (isBlind) {
         if (isPicked) {
           cls += " user-picked-blind";
-          suffix = " (Seçimin)";
+          suffix = " · Seçimin";
         }
       } else {
         if (isAns) {
@@ -1064,10 +1468,14 @@ function renderQuestions() {
           suffix = " ✓";
         } else if (isPicked) {
           cls += " user-picked-wrong";
-          suffix = " ✗ (Seçimin)";
+          suffix = " ✗";
         }
       }
-      optsHtml += `<div class="${cls}" onclick="pickOption(${q.num}, '${letter}')">${letter}) ${q.options[letter]}${suffix}</div>`;
+      optsHtml += `
+        <div class="${cls}" onclick="pickOption(${q.num}, '${letter}')">
+          <span class="opt-letter">${letter}</span>
+          <span class="opt-body">${q.options[letter]}${suffix}</span>
+        </div>`;
     }
 
     const noteHtml = (!isBlind && DISPUTED_NOTES[q.num]) ? `<div class="note-box">${DISPUTED_NOTES[q.num]}</div>` : "";
