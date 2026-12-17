@@ -533,9 +533,9 @@ if (!state.marks) state.marks = {};
 if (!state.picks) state.picks = {};
 if (typeof state.blind !== "boolean") state.blind = false;
 if (!state.anaMax) state.anaMax = 8;
-if (localStorage.getItem("y3c2_2026_exam_marks_v1") && !localStorage.getItem(STORAGE_KEY)) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
+state.ana = Math.max(0, Math.min(state.anaMax, Number(state.ana ?? 4)));
+state.pblHoca = Math.max(0, Math.min(3, Number(state.pblHoca ?? 3)));
+localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
 if (window.innerWidth <= 960) {
   document.getElementById("det-summary").open = false;
@@ -775,7 +775,8 @@ function computeScenario(mode) {
   }
 
   const anaMax = state.anaMax || 8;
-  const anaPts = ((state.ana ?? 0) / anaMax) * 8.0 * u;
+  const anaSafe = Math.max(0, Math.min(anaMax, Number(state.ana ?? 0)));
+  const anaPts = (anaSafe / anaMax) * 8.0 * u;
   practPts += anaPts;
 
   const rawTotal = pblPts + theorPts + practPts;
