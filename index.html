@@ -355,9 +355,9 @@
         <div class="lbl">Minimum (? = Y)</div>
         <div class="val" id="val-min">0</div>
       </div>
-      <div class="pill" id="pill-avg">
-        <div class="lbl">Ortalama</div>
-        <div class="val" id="val-avg">0</div>
+      <div class="pill" id="pill-prob">
+        <div class="lbl">Tahmini (Ders %)</div>
+        <div class="val" id="val-prob">0</div>
       </div>
       <div class="pill" id="pill-max">
         <div class="lbl">Maksimum (? = D)</div>
@@ -465,6 +465,7 @@
           <tr>
             <th>Branş</th>
             <th class="r">D / Q</th>
+            <th class="r">Oran</th>
             <th class="r">Baraj</th>
             <th class="r">Eksik</th>
           </tr>
@@ -797,64 +798,180 @@ function stylePill(id, score) {
   else el.classList.add("fail");
 }
 
+function binomialExpectedMiss(U, p, C, baraj) {
+  if (baraj <= 0) return 0;
+  const pClamped = Math.max(0, Math.min(1, Number(p) || 0));
+  if (U <= 0 || pClamped === 0) return Math.max(0, baraj - C);
+  if (pClamped === 1) return Math.max(0, baraj - (C + U));
+
+  let expMiss = 0;
+  let comb = 1;
+  for (let k = 0; k <= U; k++) {
+    if (k > 0) comb = (comb * (U - k + 1)) / k;
+    const miss = Math.max(0, baraj - (C + k));
+    if (miss > 0) {
+      expMiss += comb * Math.pow(pClamped, k) * Math.pow(1 - pClamped, U - k) * miss;
+    }
+  }
+  return expMiss < 1e-9 ? 0 : expMiss;
+}
+
+function computeProbabilistic() {
+  const theorCount = QUESTIONS.filter(q => THEORETICAL_SECTIONS.includes(q.section)).length; // 124
+  const totalUnits = theorCount + 28; // 152
+  const u = 90.0 / totalUnits;
+
+  let globalC = 0, globalW = 0;
+  for (const q of QUESTIONS) {
+    const m = state.marks[q.num];
+    if (m === "C") globalC += 1;
+    else if (m === "W") globalW += 1;
+  }
+  const pGlobal = (globalC + globalW > 0) ? (globalC / (globalC + globalW)) : 0.5;
+
+  let theorCorrect = 0;
+  let totalBarajMiss = 0;
+  const secStats = {};
+
+  for (const sec of THEORETICAL_SECTIONS) {
+    const qs = QUESTIONS.filter(q => q.section === sec);
+    const Q = qs.length;
+    const baraj = Q <= 1 ? 0 : Math.floor(0.5 * Q);
+    let c = 0, w = 0, unc = 0;
+    for (const q of qs) {
+      const m = state.marks[q.num];
+      if (m === "C") c += 1;
+      else if (m === "W") w += 1;
+      else if (m === "U") unc += 1;
+    }
+    const hasOwnRate = (c + w) > 0;
+    const p = hasOwnRate ? (c / (c + w)) : pGlobal;
+    const expC = c + unc * p;
+    const expMiss = binomialExpectedMiss(unc, p, c, baraj);
+    theorCorrect += expC;
+    totalBarajMiss += expMiss;
+    secStats[sec] = { Q, baraj, c, w, unc, p, hasOwnRate, expC, expMiss };
+  }
+
+  const theorPts = Math.max(0, (theorCorrect - totalBarajMiss) * u);
+
+  const pblQs = QUESTIONS.filter(q => q.section === "MODULE QUESTIONS");
+  let pblC = 0, pblW = 0, pblUnc = 0;
+  for (const q of pblQs) {
+    const m = state.marks[q.num];
+    if (m === "C") pblC += 1;
+    else if (m === "W") pblW += 1;
+    else if (m === "U") pblUnc += 1;
+  }
+  const pblHasOwn = (pblC + pblW) > 0;
+  const pblP = pblHasOwn ? (pblC / (pblC + pblW)) : pGlobal;
+  const pblExpC = pblC + pblUnc * pblP;
+  const pblWrittenPts = pblQs.length ? (pblExpC / pblQs.length) * 7.0 : 0;
+  const pblPts = (state.pblHoca ?? 3) + pblWrittenPts;
+
+  let practPts = 0;
+  const practStats = {};
+  for (const [sec, meta] of Object.entries(PRACTICAL_MAP)) {
+    const qs = QUESTIONS.filter(q => q.section === sec);
+    let c = 0, w = 0, unc = 0;
+    for (const q of qs) {
+      const m = state.marks[q.num];
+      if (m === "C") c += 1;
+      else if (m === "W") w += 1;
+      else if (m === "U") unc += 1;
+    }
+    const hasOwnRate = (c + w) > 0;
+    const p = hasOwnRate ? (c / (c + w)) : pGlobal;
+    const expC = c + unc * p;
+    const pts = qs.length ? (expC / qs.length) * meta.hours * u : 0;
+    practPts += pts;
+    practStats[sec] = { Q: qs.length, c, w, unc, p, hasOwnRate, expC, pts };
+  }
+
+  const anaMax = state.anaMax || 8;
+  const anaSafe = Math.max(0, Math.min(anaMax, Number(state.ana ?? 0)));
+  const anaPts = (anaSafe / anaMax) * 8.0 * u;
+  practPts += anaPts;
+
+  const rawTotal = pblPts + theorPts + practPts;
+  const rounded = Math.round(rawTotal);
+
+  return { u, totalUnits, pGlobal, theorCount, theorCorrect, totalBarajMiss, theorPts, pblC, pblUnc, pblP, pblHasOwn, pblExpC, pblQ: pblQs.length, pblPts, anaPts, practPts, rawTotal, rounded, secStats, practStats };
+}
+
 function renderSummary() {
   const sMin = computeScenario("min");
+  const sProb = computeProbabilistic();
   const sMax = computeScenario("max");
   const totalUnc = Object.values(state.marks).filter(m => m === "U").length;
 
-  const avgRaw = (sMin.rawTotal + sMax.rawTotal) / 2.0;
-  const avgRounded = Math.round(avgRaw);
-
   document.getElementById("val-min").textContent = sMin.rounded + " (" + sMin.rawTotal.toFixed(1) + ")";
-  document.getElementById("val-avg").textContent = avgRounded + " (" + avgRaw.toFixed(1) + ")";
+  document.getElementById("val-prob").textContent = sProb.rounded + " (" + sProb.rawTotal.toFixed(1) + ")";
   document.getElementById("val-max").textContent = sMax.rounded + " (" + sMax.rawTotal.toFixed(1) + ")";
   document.getElementById("val-baraj").textContent =
-    sMin.totalBarajMiss === sMax.totalBarajMiss
+    totalUnc === 0
       ? String(sMin.totalBarajMiss)
-      : `${sMax.totalBarajMiss}–${sMin.totalBarajMiss}`;
+      : (sProb.totalBarajMiss < 0.05 ? "0" : sProb.totalBarajMiss.toFixed(1));
+  document.getElementById("val-baraj").title = `En İyi: ${sMax.totalBarajMiss} · Beklenen: ${sProb.totalBarajMiss.toFixed(2)} · En Kötü: ${sMin.totalBarajMiss}`;
   document.getElementById("val-unc").textContent = String(totalUnc);
 
   stylePill("pill-min", sMin.rounded);
-  stylePill("pill-avg", avgRounded);
+  stylePill("pill-prob", sProb.rounded);
   stylePill("pill-max", sMax.rounded);
 
   const bPill = document.getElementById("pill-baraj");
   bPill.classList.remove("pass", "fail", "warn");
-  if (sMin.totalBarajMiss <= 4) bPill.classList.add("pass");
-  else if (sMax.totalBarajMiss <= 4) bPill.classList.add("warn");
+  if (sProb.totalBarajMiss <= 4) bPill.classList.add("pass");
+  else if (sProb.totalBarajMiss <= 6) bPill.classList.add("warn");
   else bPill.classList.add("fail");
 
   const marked = Object.keys(state.marks).length;
   document.getElementById("val-prog").textContent = marked + "/" + QUESTIONS.length;
-  document.getElementById("lbl-ana-pts").textContent = "= " + sMin.anaPts.toFixed(2) + "p";
+  document.getElementById("lbl-ana-pts").textContent = "= " + sProb.anaPts.toFixed(2) + "p";
 
   const tbody = document.getElementById("tbody-summary");
   tbody.innerHTML = "";
 
   for (const sec of THEORETICAL_SECTIONS) {
-    const st = sMin.secStats[sec];
+    const st = sProb.secStats[sec];
+    const stMin = sMin.secStats[sec];
     const stMax = sMax.secStats[sec];
     const tr = document.createElement("tr");
     tr.onclick = () => { document.getElementById("sel-section").value = sec; renderQuestions(); };
-    const cls = st.miss > 0 ? "badge-bad" : "badge-ok";
+    const cls = st.expMiss >= 0.005 ? "badge-bad" : "badge-ok";
     const uncTag = st.unc > 0 ? ` <span style="color:var(--amber);font-size:10.5px;">(+${st.unc}?)</span>` : "";
-    const missTxt = st.miss === 0
+    const pct = Math.round(st.p * 100);
+    const rateHtml = st.hasOwnRate
+      ? `<span>%${pct}</span>`
+      : `<span style="color:var(--muted)" title="Bu derste henüz kesin işaret yok; genel sınav oranı (~%${pct}) kullanılıyor">~%${pct}</span>`;
+    const missTxt = st.expMiss < 0.005
       ? "✓"
-      : (stMax.miss < st.miss ? `-${st.miss} (${stMax.miss})` : `-${st.miss}`);
+      : "-" + (Math.abs(st.expMiss - Math.round(st.expMiss)) < 0.005 ? String(Math.round(st.expMiss)) : st.expMiss.toFixed(2));
     tr.innerHTML = `
       <td>${SHORT_NAMES[sec]}</td>
       <td class="r">${st.c} / ${st.Q}${uncTag}</td>
+      <td class="r">${rateHtml}</td>
       <td class="r">${st.baraj}</td>
-      <td class="r ${cls}">${missTxt}</td>
+      <td class="r ${cls}" title="En İyi: ${stMax.miss} · Beklenen: ${st.expMiss.toFixed(2)} · En Kötü: ${stMin.miss}">${missTxt}</td>
     `;
     tbody.appendChild(tr);
   }
 
   const extraRows = [
-    { sec: "MODULE QUESTIONS", txt: `${sMin.pblC} / ${sMin.pblQ}${sMin.pblUnc ? ` (+${sMin.pblUnc}?)` : ""}`, info: sMin.pblPts.toFixed(2) + "p" },
+    {
+      sec: "MODULE QUESTIONS",
+      txt: `${sProb.pblC} / ${sProb.pblQ}${sProb.pblUnc ? ` (+${sProb.pblUnc}?)` : ""}`,
+      rate: sProb.pblHasOwn ? `%${Math.round(sProb.pblP * 100)}` : `~%${Math.round(sProb.pblP * 100)}`,
+      info: sProb.pblPts.toFixed(2) + "p"
+    },
     ...Object.entries(PRACTICAL_MAP).map(([sec]) => {
-      const ps = sMin.practStats[sec];
-      return { sec, txt: `${ps.c} / ${ps.Q}${ps.unc ? ` (+${ps.unc}?)` : ""}`, info: ps.pts.toFixed(2) + "p" };
+      const ps = sProb.practStats[sec];
+      return {
+        sec,
+        txt: `${ps.c} / ${ps.Q}${ps.unc ? ` (+${ps.unc}?)` : ""}`,
+        rate: ps.hasOwnRate ? `%${Math.round(ps.p * 100)}` : `~%${Math.round(ps.p * 100)}`,
+        info: ps.pts.toFixed(2) + "p"
+      };
     })
   ];
   for (const r of extraRows) {
@@ -863,19 +980,19 @@ function renderSummary() {
     tr.innerHTML = `
       <td style="color:var(--blue)">${SHORT_NAMES[r.sec]}</td>
       <td class="r">${r.txt}</td>
+      <td class="r" style="color:var(--muted)">${r.rate}</td>
       <td class="r">-</td>
       <td class="r">${r.info}</td>
     `;
     tbody.appendChild(tr);
   }
 
-  const perPin = (8.0 * sMin.u / (state.anaMax || 8)).toFixed(2);
+  const perPin = (8.0 * sProb.u / (state.anaMax || 8)).toFixed(2);
   document.getElementById("div-breakdown").innerHTML = `
-    <strong>Minimum Dağılım (? = Yanlış / Hariç):</strong><br>
-    • Teorik: <b>${sMin.theorCorrect}</b>/${sMin.theorCount} doğru, Baraj cezası: <b>-${(sMin.totalBarajMiss * sMin.u).toFixed(2)}p</b> → <b>${sMin.theorPts.toFixed(2)}p</b><br>
-    • PBL (Hoca + Yazılı): <b>${sMin.pblPts.toFixed(2)}p</b><br>
-    • Pratikler (Zil ${state.ana}/${state.anaMax} × ${perPin}p dahil): <b>${sMin.practPts.toFixed(2)}p</b><br>
-    • <b>Minimum: ${sMin.rawTotal.toFixed(2)} → ${sMin.rounded}</b> · <b>Maksimum (?=D): ${sMax.rounded}</b> (Geçme: 45)
+    <strong>Tahmini Dağılım (Ders % · Binomial Baraj):</strong><br>
+    • Teorik: <b>${sProb.theorCorrect.toFixed(1)}</b>/${sProb.theorCount} beklenen doğru, Baraj cezası: <b>-${(sProb.totalBarajMiss * sProb.u).toFixed(2)}p</b> (${sProb.totalBarajMiss.toFixed(2)} eksik) → <b>${sProb.theorPts.toFixed(2)}p</b><br>
+    • PBL (Hoca + Yazılı): <b>${sProb.pblPts.toFixed(2)}p</b> · Pratikler (Zil ${state.ana}/${state.anaMax} × ${perPin}p dahil): <b>${sProb.practPts.toFixed(2)}p</b><br>
+    • <b>Tahmini: ${sProb.rawTotal.toFixed(2)} → ${sProb.rounded}</b> · Min: <b>${sMin.rounded}</b> · Maks: <b>${sMax.rounded}</b> (Genel oran: %${Math.round(sProb.pGlobal * 100)})
   `;
 }
 
@@ -982,20 +1099,22 @@ function renderQuestions() {
 
 function copyReport() {
   const sMin = computeScenario("min");
+  const sProb = computeProbabilistic();
   const sMax = computeScenario("max");
   const totalUnc = Object.values(state.marks).filter(m => m === "U").length;
   let lines = [
     `Y3C2 Komite Sınavı Sonuç Raporu (17 Aralık 2026)`,
-    `Kesin (? Hariç): ${sMin.rounded} (${sMin.rawTotal.toFixed(2)}) | En İyi (? = Doğru): ${sMax.rounded} (${sMax.rawTotal.toFixed(2)}) | Emin Değil: ${totalUnc} soru`,
-    `Teorik: ${sMin.theorCorrect}/${sMin.theorCount} | Baraj Eksiği: ${sMin.totalBarajMiss} (-${(sMin.totalBarajMiss*sMin.u).toFixed(2)}p) -> ${sMin.theorPts.toFixed(2)}p`,
-    `PBL: ${sMin.pblC}/${sMin.pblQ} yazılı + ${state.pblHoca} hoca -> ${sMin.pblPts.toFixed(2)}p`,
-    `Pratikler (Anatomi Zil ${state.ana}/${state.anaMax} dahil): ${sMin.practPts.toFixed(2)}p`,
+    `Tahmini (Ders %): ${sProb.rounded} (${sProb.rawTotal.toFixed(2)}) | Min (?=Y): ${sMin.rounded} (${sMin.rawTotal.toFixed(2)}) | Maks (?=D): ${sMax.rounded} (${sMax.rawTotal.toFixed(2)}) | Emin Değil: ${totalUnc} soru`,
+    `Teorik: ${sProb.theorCorrect.toFixed(1)}/${sProb.theorCount} | Beklenen Baraj Eksiği: ${sProb.totalBarajMiss.toFixed(2)} (-${(sProb.totalBarajMiss*sProb.u).toFixed(2)}p) -> ${sProb.theorPts.toFixed(2)}p`,
+    `PBL: ${sProb.pblExpC.toFixed(1)}/${sProb.pblQ} yazılı + ${state.pblHoca} hoca -> ${sProb.pblPts.toFixed(2)}p`,
+    `Pratikler (Anatomi Zil ${state.ana}/${state.anaMax} dahil): ${sProb.practPts.toFixed(2)}p`,
     `Branş Özeti:`
   ];
   for (const sec of THEORETICAL_SECTIONS) {
-    const st = sMin.secStats[sec];
+    const st = sProb.secStats[sec];
     const uncTxt = st.unc ? ` (+${st.unc}?)` : "";
-    lines.push(`- ${SHORT_NAMES[sec]}: ${st.c}/${st.Q}${uncTxt} (baraj ${st.baraj}, eksik ${st.miss})`);
+    const pct = Math.round(st.p * 100);
+    lines.push(`- ${SHORT_NAMES[sec]}: ${st.c}/${st.Q}${uncTxt} (%${pct}, baraj ${st.baraj}, bekl. eksik ${st.expMiss.toFixed(2)})`);
   }
   navigator.clipboard.writeText(lines.join("\n")).then(() => alert("Sonuç raporu panoya kopyalandı!"));
 }
