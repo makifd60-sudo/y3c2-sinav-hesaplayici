@@ -352,11 +352,11 @@
   <div class="header-top">
     <div class="score-cards">
       <div class="pill" id="pill-min">
-        <div class="lbl">Kesin (? Hariç)</div>
+        <div class="lbl">Minimum (? = Y)</div>
         <div class="val" id="val-min">0</div>
       </div>
       <div class="pill" id="pill-max">
-        <div class="lbl">En İyi (? = D)</div>
+        <div class="lbl">Maksimum (? = D)</div>
         <div class="val" id="val-max">0</div>
       </div>
       <div class="pill" id="pill-baraj">
@@ -861,11 +861,11 @@ function renderSummary() {
 
   const perPin = (8.0 * sMin.u / (state.anaMax || 8)).toFixed(2);
   document.getElementById("div-breakdown").innerHTML = `
-    <strong>Kesin Dağılım (? Hariç):</strong><br>
+    <strong>Minimum Dağılım (? = Yanlış / Hariç):</strong><br>
     • Teorik: <b>${sMin.theorCorrect}</b>/${sMin.theorCount} doğru, Baraj cezası: <b>-${(sMin.totalBarajMiss * sMin.u).toFixed(2)}p</b> → <b>${sMin.theorPts.toFixed(2)}p</b><br>
     • PBL (Hoca + Yazılı): <b>${sMin.pblPts.toFixed(2)}p</b><br>
     • Pratikler (Zil ${state.ana}/${state.anaMax} × ${perPin}p dahil): <b>${sMin.practPts.toFixed(2)}p</b><br>
-    • <b>Kesin Toplam: ${sMin.rawTotal.toFixed(2)} → ${sMin.rounded}</b> · <b>En İyi (?=D): ${sMax.rounded}</b> (Geçme: 45)
+    • <b>Minimum: ${sMin.rawTotal.toFixed(2)} → ${sMin.rounded}</b> · <b>Maksimum (?=D): ${sMax.rounded}</b> (Geçme: 45)
   `;
 }
 
