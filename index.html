@@ -377,6 +377,8 @@
       <button class="accent" onclick="toggleFastPanel('manual')">⚡ Hızlı Branş Neti Gir</button>
       <button class="accent" onclick="toggleFastPanel('paste')">📋 Şık Yapıştır</button>
       <button class="primary" onclick="copyReport()">Sonucu Kopyala</button>
+      <button onclick="exportState()" title="İşaretlerini kopyalayıp canlı siteye/başka cihaza aktar">📤 Aktar</button>
+      <button onclick="importState()" title="Aktardığın işaretleri buraya yükle">📥 Yükle</button>
       <button class="danger" onclick="resetAll()">Sıfırla</button>
     </div>
   </div>
@@ -521,11 +523,19 @@ const DISPUTED_NOTES = {
 };
 
 const STORAGE_KEY = "y3c2_2026_exam_marks_v3";
-let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("y3c2_2026_exam_marks_v2") || '{"marks":{},"picks":{},"blind":false,"ana":4,"anaMax":8,"pblHoca":3}');
+let state = JSON.parse(
+  localStorage.getItem(STORAGE_KEY) ||
+  localStorage.getItem("y3c2_2026_exam_marks_v2") ||
+  localStorage.getItem("y3c2_2026_exam_marks_v1") ||
+  '{"marks":{},"picks":{},"blind":false,"ana":4,"anaMax":8,"pblHoca":3}'
+);
 if (!state.marks) state.marks = {};
 if (!state.picks) state.picks = {};
 if (typeof state.blind !== "boolean") state.blind = false;
 if (!state.anaMax) state.anaMax = 8;
+if (localStorage.getItem("y3c2_2026_exam_marks_v1") && !localStorage.getItem(STORAGE_KEY)) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
 
 if (window.innerWidth <= 960) {
   document.getElementById("det-summary").open = false;
@@ -978,6 +988,49 @@ function copyReport() {
     lines.push(`- ${SHORT_NAMES[sec]}: ${st.c}/${st.Q}${uncTxt} (baraj ${st.baraj}, eksik ${st.miss})`);
   }
   navigator.clipboard.writeText(lines.join("\n")).then(() => alert("Sonuç raporu panoya kopyalandı!"));
+}
+
+function exportState() {
+  const data = JSON.stringify(state);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(data).then(
+      () => alert("Tüm işaretlerin panoya kopyalandı! Yeni sayfada '📥 Yükle'ye basıp yapıştırabilirsin."),
+      () => prompt("Aşağıdaki kodu kopyala (Ctrl+C):", data)
+    );
+  } else {
+    prompt("Aşağıdaki kodu kopyala (Ctrl+C):", data);
+  }
+}
+
+function importState() {
+  const raw = prompt("Diğer sayfadan '📤 Aktar' ile kopyaladığın kodu buraya yapıştır:");
+  if (!raw) return;
+  try {
+    const parsed = JSON.parse(raw.trim());
+    if (!parsed || typeof parsed !== "object" || !parsed.marks) {
+      alert("Geçersiz veri formatı.");
+      return;
+    }
+    state = {
+      marks: parsed.marks || {},
+      picks: parsed.picks || {},
+      blind: Boolean(parsed.blind),
+      ana: Number(parsed.ana ?? 4),
+      anaMax: Number(parsed.anaMax || 8),
+      pblHoca: Number(parsed.pblHoca ?? 3)
+    };
+    saveState();
+    document.getElementById("sel-ana-max").value = String(state.anaMax);
+    document.getElementById("inp-ana").max = state.anaMax;
+    document.getElementById("inp-ana").value = Math.min(state.ana, state.anaMax);
+    document.getElementById("inp-pbl-hoca").value = state.pblHoca;
+    updateBlindBtn();
+    renderQuestions();
+    renderSummary();
+    alert("İşaretlerin başarıyla yüklendi! (" + Object.keys(state.marks).length + " soru)");
+  } catch (e) {
+    alert("Kod okunamadı, lütfen eksiksiz yapıştırdığından emin ol.");
+  }
 }
 
 function resetAll() {
