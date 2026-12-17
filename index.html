@@ -57,7 +57,7 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 6px 12px;
-    min-width: 96px;
+    min-width: 92px;
   }
   .pill .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
   .pill .val { font-size: 19px; font-weight: 800; }
@@ -87,7 +87,7 @@
     padding: 4px 9px;
   }
   .ctrl-group input[type=number] {
-    width: 54px;
+    width: 52px;
     background: var(--bg);
     color: var(--text);
     border: 1px solid var(--border);
@@ -97,7 +97,7 @@
   }
   .search-inp {
     flex: 1;
-    min-width: 180px;
+    min-width: 170px;
     background: var(--card);
     color: var(--text);
     border: 1px solid var(--border);
@@ -118,6 +118,7 @@
   button:hover { border-color: var(--blue); }
   button.primary { background: #0284c7; border-color: #0284c7; font-weight: 600; }
   button.accent { background: #0f766e; border-color: #14b8a6; font-weight: 600; }
+  button.blind-on { background: #7c3aed; border-color: #a78bfa; font-weight: 700; color: #fff; }
   button.danger { background: rgba(239,68,68,0.18); border-color: var(--red); color: #fca5a5; }
 
   .info-strip {
@@ -197,13 +198,13 @@
   @media (max-width: 960px) {
     .container { grid-template-columns: 1fr; }
     .sidebar { position: static !important; max-height: none !important; }
-    .pill { min-width: 78px; padding: 5px 8px; }
+    .pill { min-width: 74px; padding: 5px 8px; }
     .pill .val { font-size: 16px; }
   }
   .sidebar {
     position: sticky;
-    top: 138px;
-    max-height: calc(100vh - 150px);
+    top: 142px;
+    max-height: calc(100vh - 154px);
     overflow-y: auto;
     background: var(--card);
     border: 1px solid var(--border);
@@ -258,9 +259,10 @@
     flex-wrap: wrap;
   }
   .sec-bulk button {
-    padding: 3px 8px;
-    font-size: 11px;
+    padding: 4px 9px;
+    font-size: 11.5px;
     border-radius: 6px;
+    font-weight: 600;
   }
   .q-card {
     background: var(--card);
@@ -272,6 +274,7 @@
   .q-card.st-c { border-color: var(--green); background: linear-gradient(180deg, rgba(34,197,94,0.06), var(--card)); }
   .q-card.st-w { border-color: var(--red); background: linear-gradient(180deg, rgba(239,68,68,0.06), var(--card)); }
   .q-card.st-u { border-color: var(--amber); background: linear-gradient(180deg, rgba(245,158,11,0.06), var(--card)); }
+  .q-card.st-picked { border-color: var(--blue); background: linear-gradient(180deg, rgba(56,189,248,0.06), var(--card)); }
   .q-head {
     display: flex;
     justify-content: space-between;
@@ -290,17 +293,32 @@
   .q-stem { font-size: 14.5px; margin-bottom: 10px; color: #f8fafc; }
   .opts { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
   .opt {
-    padding: 6px 10px;
+    padding: 7px 10px;
     border-radius: 8px;
     font-size: 13.5px;
     background: rgba(15,23,42,0.45);
     border: 1px solid transparent;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.12s, background 0.12s;
   }
+  .opt:hover { border-color: #475569; }
   .opt.correct {
     background: rgba(34,197,94,0.16);
     border-color: rgba(34,197,94,0.6);
     font-weight: 600;
     color: #dcfce7;
+  }
+  .opt.user-picked-blind {
+    background: rgba(56,189,248,0.18);
+    border-color: var(--blue);
+    font-weight: 600;
+    color: #e0f2fe;
+  }
+  .opt.user-picked-wrong {
+    background: rgba(239,68,68,0.18);
+    border-color: var(--red);
+    color: #fecaca;
   }
   .q-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .btn-mark {
@@ -355,8 +373,9 @@
       </div>
     </div>
     <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button id="btn-blind" onclick="toggleBlindMode()">🙈 Cevapları Gizle (Kör Mod)</button>
       <button class="accent" onclick="toggleFastPanel('manual')">⚡ Hızlı Branş Neti Gir</button>
-      <button class="accent" onclick="toggleFastPanel('paste')">📋 Şık Listesi Yapıştır</button>
+      <button class="accent" onclick="toggleFastPanel('paste')">📋 Şık Yapıştır</button>
       <button class="primary" onclick="copyReport()">Sonucu Kopyala</button>
       <button class="danger" onclick="resetAll()">Sıfırla</button>
     </div>
@@ -398,7 +417,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
       <div>
         <strong>⚡ Hızlı Branş Neti Modu (Soruları tek tek okumadan 30 sn'de hesapla)</strong>
-        <div style="font-size:12px; color:var(--muted);">Her branş için tahmini doğru sayını yaz → "Uygula"ya bas. İlgili soruları otomatik Doğru/Yanlış işaretler (sonra tek tek düzeltebilirsin).</div>
+        <div style="font-size:12px; color:var(--muted);">Her branş için tahmini doğru sayını yaz → "Uygula"ya bas. İlgili soruları otomatik Doğru/Yanlış işaretler.</div>
       </div>
       <div style="display:flex; gap:6px;">
         <button class="primary" onclick="applyFastCounts()">Uygula & Hesapla</button>
@@ -427,8 +446,8 @@
 </div>
 
 <div class="info-strip">
-  <span>Marmara Tıp Y3C2 (17 Aralık 2026 · Kitapçık A sırası) · Geçme: <b>45</b> · Birim: <code>u = 90/152 = 0.5921p</code> · Baraj: <code>floor(0.5×Q)</code></span>
-  <span>İpucu: Sadece hatırladığın yanlışları işaretle, bölüm başlığındaki <b>"Kalanları ✓ Yap"</b> butonuyla saniyeler içinde bitir.</span>
+  <span id="lbl-mode-hint">Marmara Tıp Y3C2 (17 Aralık 2026 · Kitapçık A sırası) · Geçme: <b>45</b> · Birim: <code>u = 90/152 = 0.5921p</code> · Baraj: <code>floor(0.5×Q)</code></span>
+  <span>İpucu: <b>Kör Mod</b> açıkken doğrudan şıkka (A–E) tıkla, manipüle olmadan işaretle; açınca doğrular yeşil yanar.</span>
 </div>
 
 <div class="container">
@@ -501,9 +520,11 @@ const DISPUTED_NOTES = {
   69: "Not (†): Kitapçıkta A işaretli; Giardia trofozoitleri flagella ile hareket eder, D daha olası görünüyor."
 };
 
-const STORAGE_KEY = "y3c2_2026_exam_marks_v2";
-let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"marks":{},"ana":4,"anaMax":8,"pblHoca":3}');
+const STORAGE_KEY = "y3c2_2026_exam_marks_v3";
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("y3c2_2026_exam_marks_v2") || '{"marks":{},"picks":{},"blind":false,"ana":4,"anaMax":8,"pblHoca":3}');
 if (!state.marks) state.marks = {};
+if (!state.picks) state.picks = {};
+if (typeof state.blind !== "boolean") state.blind = false;
 if (!state.anaMax) state.anaMax = 8;
 
 if (window.innerWidth <= 960) {
@@ -517,6 +538,25 @@ document.getElementById("inp-pbl-hoca").value = state.pblHoca ?? 3;
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function updateBlindBtn() {
+  const btn = document.getElementById("btn-blind");
+  if (state.blind) {
+    btn.classList.add("blind-on");
+    btn.textContent = "👁️ Cevapları Göster (Kör Mod Açık)";
+  } else {
+    btn.classList.remove("blind-on");
+    btn.textContent = "🙈 Cevapları Gizle (Kör Mod)";
+  }
+}
+
+function toggleBlindMode() {
+  state.blind = !state.blind;
+  saveState();
+  updateBlindBtn();
+  renderQuestions();
+  renderSummary();
 }
 
 function onAnaMaxChange() {
@@ -573,6 +613,7 @@ function applyFastCounts() {
     const qs = QUESTIONS.filter(q => q.section === sec);
     const n = Math.max(0, Math.min(qs.length, Math.round(Number(inp.value) || 0)));
     qs.forEach((q, idx) => {
+      delete state.picks[q.num];
       state.marks[q.num] = idx < n ? "C" : "W";
     });
   });
@@ -585,7 +626,6 @@ function applyFastCounts() {
 function applyPastedAnswers() {
   const raw = document.getElementById("txt-paste").value.toUpperCase();
   const parsed = {};
-  // Try numbered format: 1A 2B ...
   const numbered = [...raw.matchAll(/(\d{1,3})\s*[.):-]?\s*([A-E-])/g)];
   if (numbered.length >= 10) {
     for (const m of numbered) {
@@ -593,7 +633,6 @@ function applyPastedAnswers() {
       if (qn >= 1 && qn <= QUESTIONS.length) parsed[qn] = m[2];
     }
   } else {
-    // Fallback: sequential letters A-E or -
     const letters = raw.replace(/[^A-E-]/g, "");
     for (let i = 0; i < Math.min(letters.length, QUESTIONS.length); i++) {
       parsed[i + 1] = letters[i];
@@ -606,6 +645,8 @@ function applyPastedAnswers() {
     const q = QUESTIONS[qn - 1];
     if (!q) continue;
     matched++;
+    if (choice !== "-") state.picks[qn] = choice;
+    else delete state.picks[qn];
     const ans = (q.answer || "").replace("†", "");
     if (choice === ans) {
       state.marks[qn] = "C";
@@ -632,29 +673,32 @@ function fillRemainingInSection(sec, val) {
   renderSummary();
 }
 
+function pickOption(qnum, letter) {
+  const q = QUESTIONS[qnum - 1];
+  if (!q) return;
+  if (state.picks[qnum] === letter) {
+    delete state.picks[qnum];
+    delete state.marks[qnum];
+  } else {
+    state.picks[qnum] = letter;
+    const ans = (q.answer || "").replace("†", "");
+    state.marks[qnum] = (letter === ans) ? "C" : "W";
+  }
+  saveState();
+  renderQuestions();
+  renderSummary();
+}
+
 function setMark(qnum, val) {
+  delete state.picks[qnum];
   if (state.marks[qnum] === val) {
     delete state.marks[qnum];
   } else {
     state.marks[qnum] = val;
   }
   saveState();
-  updateCardUI(qnum);
+  renderQuestions();
   renderSummary();
-}
-
-function updateCardUI(qnum) {
-  const card = document.getElementById("qcard-" + qnum);
-  if (!card) return;
-  const m = state.marks[qnum];
-  card.classList.remove("st-c", "st-w", "st-u");
-  if (m === "C") card.classList.add("st-c");
-  if (m === "W") card.classList.add("st-w");
-  if (m === "U") card.classList.add("st-u");
-  card.querySelectorAll(".btn-mark").forEach(b => {
-    b.classList.remove("active-c", "active-w", "active-u");
-    if (m && b.dataset.val === m) b.classList.add("active-" + m.toLowerCase());
-  });
 }
 
 function computeScenario(mode) {
@@ -804,11 +848,13 @@ function renderQuestions() {
   const list = document.getElementById("q-list");
   list.innerHTML = "";
 
+  const isBlind = state.blind;
   let lastSec = null;
   let shown = 0;
   for (const q of QUESTIONS) {
     if (selSec !== "ALL" && q.section !== selSec) continue;
     const m = state.marks[q.num];
+    const picked = state.picks[q.num];
     if (selFilt === "UNMARKED" && m) continue;
     if (selFilt === "C" && m !== "C") continue;
     if (selFilt === "W" && m !== "W") continue;
@@ -838,29 +884,54 @@ function renderQuestions() {
     const ansLetter = (q.answer || "").replace("†", "");
     const card = document.createElement("div");
     card.id = "qcard-" + q.num;
-    card.className = "q-card" + (m ? " st-" + m.toLowerCase() : "");
+
+    if (isBlind) {
+      card.className = "q-card" + (picked ? " st-picked" : (m === "U" ? " st-u" : ""));
+    } else {
+      card.className = "q-card" + (m ? " st-" + m.toLowerCase() : "");
+    }
 
     let optsHtml = "";
     for (const letter of ["A", "B", "C", "D", "E"]) {
       if (!(letter in q.options)) continue;
       const isAns = letter === ansLetter;
-      optsHtml += `<div class="opt ${isAns ? 'correct' : ''}">${letter}) ${q.options[letter]} ${isAns ? '✓' : ''}</div>`;
+      const isPicked = letter === picked;
+      let cls = "opt";
+      let suffix = "";
+      if (isBlind) {
+        if (isPicked) {
+          cls += " user-picked-blind";
+          suffix = " (Seçimin)";
+        }
+      } else {
+        if (isAns) {
+          cls += " correct";
+          suffix = " ✓";
+        } else if (isPicked) {
+          cls += " user-picked-wrong";
+          suffix = " ✗ (Seçimin)";
+        }
+      }
+      optsHtml += `<div class="${cls}" onclick="pickOption(${q.num}, '${letter}')">${letter}) ${q.options[letter]}${suffix}</div>`;
     }
 
-    const noteHtml = DISPUTED_NOTES[q.num] ? `<div class="note-box">${DISPUTED_NOTES[q.num]}</div>` : "";
+    const noteHtml = (!isBlind && DISPUTED_NOTES[q.num]) ? `<div class="note-box">${DISPUTED_NOTES[q.num]}</div>` : "";
+    const tagText = isBlind
+      ? `${SHORT_NAMES[q.section] || q.section} · Kör Mod`
+      : `${SHORT_NAMES[q.section] || q.section} · Cevap: ${q.answer}`;
 
     card.innerHTML = `
       <div class="q-head">
         <span class="q-num">Soru ${q.num}</span>
-        <span class="q-sec-tag">${SHORT_NAMES[q.section] || q.section} · Cevap: ${q.answer}</span>
+        <span class="q-sec-tag">${tagText}</span>
       </div>
       <div class="q-stem">${q.stem}</div>
       ${noteHtml}
       <div class="opts">${optsHtml}</div>
       <div class="q-actions">
-        <button class="btn-mark ${m === 'C' ? 'active-c' : ''}" data-val="C" onclick="setMark(${q.num}, 'C')">✓ Doğru</button>
+        <button class="btn-mark ${!isBlind && m === 'C' ? 'active-c' : ''}" data-val="C" onclick="setMark(${q.num}, 'C')">✓ Doğru</button>
         <button class="btn-mark ${m === 'U' ? 'active-u' : ''}" data-val="U" onclick="setMark(${q.num}, 'U')">? Emin Değilim</button>
-        <button class="btn-mark ${m === 'W' ? 'active-w' : ''}" data-val="W" onclick="setMark(${q.num}, 'W')">✗ Yanlış</button>
+        <button class="btn-mark ${!isBlind && m === 'W' ? 'active-w' : ''}" data-val="W" onclick="setMark(${q.num}, 'W')">✗ Yanlış</button>
       </div>
     `;
     list.appendChild(card);
@@ -893,6 +964,7 @@ function copyReport() {
 function resetAll() {
   if (!confirm("Tüm işaretlerin silinsin mi?")) return;
   state.marks = {};
+  state.picks = {};
   saveState();
   renderQuestions();
   renderSummary();
@@ -908,6 +980,7 @@ for (const s of allSecs) {
   sel.appendChild(opt);
 }
 
+updateBlindBtn();
 renderQuestions();
 renderSummary();
 </script>
