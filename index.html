@@ -355,6 +355,10 @@
         <div class="lbl">Minimum (? = Y)</div>
         <div class="val" id="val-min">0</div>
       </div>
+      <div class="pill" id="pill-avg">
+        <div class="lbl">Ortalama</div>
+        <div class="val" id="val-avg">0</div>
+      </div>
       <div class="pill" id="pill-max">
         <div class="lbl">Maksimum (? = D)</div>
         <div class="val" id="val-max">0</div>
@@ -798,7 +802,11 @@ function renderSummary() {
   const sMax = computeScenario("max");
   const totalUnc = Object.values(state.marks).filter(m => m === "U").length;
 
+  const avgRaw = (sMin.rawTotal + sMax.rawTotal) / 2.0;
+  const avgRounded = Math.round(avgRaw);
+
   document.getElementById("val-min").textContent = sMin.rounded + " (" + sMin.rawTotal.toFixed(1) + ")";
+  document.getElementById("val-avg").textContent = avgRounded + " (" + avgRaw.toFixed(1) + ")";
   document.getElementById("val-max").textContent = sMax.rounded + " (" + sMax.rawTotal.toFixed(1) + ")";
   document.getElementById("val-baraj").textContent =
     sMin.totalBarajMiss === sMax.totalBarajMiss
@@ -807,6 +815,7 @@ function renderSummary() {
   document.getElementById("val-unc").textContent = String(totalUnc);
 
   stylePill("pill-min", sMin.rounded);
+  stylePill("pill-avg", avgRounded);
   stylePill("pill-max", sMax.rounded);
 
   const bPill = document.getElementById("pill-baraj");
